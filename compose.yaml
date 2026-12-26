@@ -1,0 +1,55 @@
+name: daymark
+
+x-app: &app
+  build: .
+  init: true
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1))"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: daymark
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-daymark-local}
+      POSTGRES_DB: daymark
+    volumes:
+      - tasks:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "daymark", "-d", "daymark"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PGHOST: db
+      PGUSER: daymark
+      PGPASSWORD: ${POSTGRES_PASSWORD:-daymark-local}
+      PGDATABASE: daymark
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mcp:
+    <<: *app
+    command: ["node", "mcp.js"]
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      API_URL: http://web:3000
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  tasks:

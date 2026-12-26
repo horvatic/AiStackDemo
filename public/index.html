@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My tasks · Daymark</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <div class="brand"><img src="/logo.svg" width="35" height="35" alt="" />Daymark</div>
+        <span id="sync" role="status">Connecting</span>
+        <button class="outline" id="agent">
+          <svg><use href="/icons.svg#bot" /></svg>Agent setup
+        </button>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="heading">
+        <div class="date">
+          <svg><use href="/icons.svg#calendar-days" /></svg><time id="date"></time>
+        </div>
+        <h1 id="heading">My tasks</h1>
+        <div class="progress">
+          <progress aria-label="Task completion" value="0" max="1"></progress><span id="summary"></span>
+        </div>
+      </section>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button data-filter="all" aria-pressed="true">All<span></span></button>
+          <button data-filter="active" aria-pressed="false">Active<span></span></button>
+          <button data-filter="completed" aria-pressed="false">Completed<span></span></button>
+        </div>
+        <label class="sort outline">
+          <svg><use href="/icons.svg#arrow-up-down" /></svg><span>Sort</span>
+          <select id="sort" aria-label="Sort tasks">
+            <option value="default">Default order</option>
+            <option value="priority">Priority</option>
+            <option value="category">Category</option>
+            <option value="title">Title (A–Z)</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+        <button class="primary" id="add">
+          <svg><use href="/icons.svg#plus" /></svg>New task
+        </button>
+      </div>
+      <div id="alert" role="alert" hidden></div>
+      <ul id="tasks" aria-label="Tasks"></ul>
+      <div id="empty" hidden>
+        <svg><use href="/icons.svg#list-checks" /></svg>
+        <p></p>
+      </div>
+    </main>
+
+    <template id="row">
+      <li>
+        <button class="toggle">
+          <svg><use href="/icons.svg#check" /></svg>
+        </button>
+        <button class="title"></button>
+        <span class="category"></span>
+        <svg class="flag" role="img">
+          <title></title>
+          <use href="/icons.svg#flag" />
+        </svg>
+        <button class="more icon" aria-expanded="false">
+          <svg><use href="/icons.svg#ellipsis" /></svg>
+        </button>
+      </li>
+    </template>
+    <div class="menu" hidden>
+      <button id="edit">
+        <svg><use href="/icons.svg#pencil" /></svg>Edit task
+      </button>
+      <button id="remove">
+        <svg><use href="/icons.svg#trash-2" /></svg>Delete
+      </button>
+    </div>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="task-form">
+        <div class="dialog-head">
+          <h2 id="editor-title">New task</h2>
+          <button type="button" class="icon close" aria-label="Close">
+            <svg><use href="/icons.svg#x" /></svg>
+          </button>
+        </div>
+        <label
+          >Task name<input
+            name="title"
+            placeholder="What needs to be done?"
+            required
+            maxlength="180"
+            pattern=".*\S.*"
+            autofocus
+            autocomplete="off"
+        /></label>
+        <div class="fields">
+          <label
+            >Category<select name="category">
+              <option>Personal</option>
+              <option>Work</option>
+              <option>Learning</option>
+              <option>Health</option>
+            </select></label
+          >
+          <label
+            >Priority<select name="priority">
+              <option>High</option>
+              <option selected>Medium</option>
+              <option>Low</option>
+            </select></label
+          >
+        </div>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="outline close">Cancel</button
+          ><button class="primary" id="save">Create task</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="delete-title">
+      <h2 id="delete-title">Delete task?</h2>
+      <p id="victim"></p>
+      <p>This permanently removes the task.</p>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button class="outline close" autofocus>Cancel</button
+        ><button class="danger" id="delete">Delete task</button>
+      </div>
+    </dialog>
+    <dialog id="setup" aria-labelledby="setup-title">
+      <div class="dialog-head">
+        <h2 id="setup-title">Agent setup</h2>
+        <button class="icon close" aria-label="Close">
+          <svg><use href="/icons.svg#x" /></svg>
+        </button>
+      </div>
+      <p>
+        Open this project in Codex and start a new chat. In a trusted project, Codex can use the local
+        MCP server configured in <code>.codex/config.toml</code>.
+      </p>
+      <h3>Daymark MCP endpoint</h3>
+      <div class="snippet">
+        <code>http://127.0.0.1:3001/mcp</code
+        ><button class="icon copy" aria-label="Copy endpoint">
+          <svg><use href="/icons.svg#copy" /></svg>
+        </button>
+      </div>
+      <h3>Try the project skills</h3>
+      <p>
+        <code>AGENTS.md</code> guides the agent. Copy a prompt into Codex to use the same tasks you see
+        here.
+      </p>
+      <div class="snippet">
+        <span>Use $capture-tasks to add “Book a train ticket” as a high priority personal task.</span
+        ><button class="icon copy" aria-label="Copy capture prompt">
+          <svg><use href="/icons.svg#copy" /></svg>
+        </button>
+      </div>
+      <div class="snippet">
+        <span>Use $plan-day to pick my next three tasks.</span
+        ><button class="icon copy" aria-label="Copy planning prompt">
+          <svg><use href="/icons.svg#copy" /></svg>
+        </button>
+      </div>
+      <small role="status"></small>
+    </dialog>
+  </body>
+</html>
