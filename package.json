@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node web.js",
-    "mcp": "node mcp.js",
+    "start": "node src/api/server.js",
+    "mcp": "node src/mcp/server.js",
+    "demo": "node demo/walkthrough.js",
     "test": "node --test"
   },
   "dependencies": {

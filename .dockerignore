@@ -1,5 +1,5 @@
 *
 !package*.json
-!*.js
-!public/
-!test/
+!src/
+!demo/
+!tests/
