@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/demo/">
+    <Project Path="demo/Daymark.Demo.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Daymark.Mcp/Daymark.Mcp.csproj" />
+    <Project Path="src/Daymark.Shared/Daymark.Shared.csproj" />
+    <Project Path="src/Daymark.Web/Daymark.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Daymark.Tests.csproj" />
+  </Folder>
+</Solution>
