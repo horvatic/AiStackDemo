@@ -4,7 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
 const client = new Client({ name: 'daymark-walkthrough', version: '1.0.0' });
-const endpoint = new URL(process.env.MCP_URL || 'http://127.0.0.1:3001/mcp');
+const endpoint = new URL(process.env.MCP_URL || 'http://127.0.0.1:3101/mcp');
 
 async function call(name, args = {}) {
   console.log('→', name, JSON.stringify(args));
@@ -17,7 +17,7 @@ async function call(name, args = {}) {
 async function demonstrate() {
   const { tools } = await client.listTools();
   console.log('Discovered tools:', tools.map((tool) => tool.name).join(', '));
-  console.log('Watch the All tab at http://127.0.0.1:3000 while this runs.');
+  console.log('Watch the All tab at http://127.0.0.1:3100 while this runs.');
 
   const { id } = await call('create_todo', {
     title: 'Demo · Send the trip itinerary',

@@ -1,0 +1,9 @@
+*
+!global.json
+!Daymark.slnx
+!Directory.Build.props
+!src/
+!tests/
+!demo/
+**/bin/
+**/obj/

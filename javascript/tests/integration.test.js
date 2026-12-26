@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-const api = (process.env.API_URL || 'http://127.0.0.1:3000') + '/api/todos';
-const endpoint = process.env.MCP_URL || 'http://127.0.0.1:3001/mcp';
+const api = (process.env.API_URL || 'http://127.0.0.1:3100') + '/api/todos';
+const endpoint = process.env.MCP_URL || 'http://127.0.0.1:3101/mcp';
 
 test('MCP and web clients share the same tasks', async (t) => {
   const client = new Client({ name: 'daymark-test', version: '1.0.0' });

@@ -1,85 +1,101 @@
-# Daymark
+# Daymark · .NET and JavaScript examples
 
-One task list, two ways to edit it. Use the browser or ask Codex to call Daymark’s custom Model Context Protocol (MCP) server. Both paths use the same API and PostgreSQL table.
+Run the same todo app in two languages and follow a change from an AI agent through a custom Model Context Protocol (MCP) server to PostgreSQL. Each folder is a complete project with its own browser UI, API, MCP server, database scripts, tests, walkthrough, skills and Codex configuration.
 
-## Run the demo
+| | [.NET example](dotnet/README.md) | [JavaScript example](javascript/README.md) |
+| --- | --- | --- |
+| Implementation | C# · .NET 10 · ASP.NET Core · Npgsql | JavaScript · Node.js 24 · Express · pg |
+| Browser | [Open .NET on port 3000](http://127.0.0.1:3000) | [Open JavaScript on port 3100](http://127.0.0.1:3100) |
+| MCP endpoint | `http://127.0.0.1:3001/mcp` | `http://127.0.0.1:3101/mcp` |
+| Compose project | `daymark` | `daymark-js` |
+| PostgreSQL volume | `daymark_tasks` | `daymark-js_tasks` |
+| Source snapshot | [Current .NET implementation](https://github.com/horvatic/AiStackDemo/commit/2b70de148a08c715657bf50f1130318b9b5bebe5) | [Last JavaScript version before the .NET migration](https://github.com/horvatic/AiStackDemo/commit/fe1797ce8a5f11917eadfae54d504246d7cc9cef) |
 
-Start the three services with Docker Compose. Docker handles Node.js and PostgreSQL.
+**Both examples can run at the same time.** The .NET example keeps the original project name, ports and existing tasks. The restored JavaScript example uses separate host ports and storage. A fresh database starts with seven sample tasks. Changes in one example stay in that example.
+
+## Start either or both
+
+Run these commands from the repository root. Docker with the Compose plugin is enough. Pick either line or run both.
 
 ```sh
-docker compose up -d --build --wait
+docker compose -f dotnet/compose.yaml up -d --build --wait
+docker compose -f javascript/compose.yaml up -d --build --wait
 ```
 
-Open [Daymark](http://127.0.0.1:3000) on the **All** tab. The first startup loads seven sample tasks. Keep the page visible beside your terminal and run the walkthrough.
+Open the browser links above. To work inside one folder, run `cd dotnet` or `cd javascript` and use `docker compose up -d --build --wait`. The folder READMEs use that convention.
+
+## Demonstrate skills and MCP independently
+
+**A skill gives an agent instructions. An MCP server exposes tools to a client. Either can work without the other.**
+
+### 1. Use a skill without MCP
+
+Open [dotnet/](dotnet/) in Codex and try the [draft-checklist skill](dotnet/.agents/skills/draft-checklist/SKILL.md). This works even with Docker stopped.
+
+> Use $draft-checklist to plan a weekend train trip. I already booked the tickets.
+
+The agent drafts checkboxes in chat from the supplied text. It leaves the database alone. This standalone skill was added with the .NET example. The JavaScript snapshot retains its two original skills.
+
+### 2. Call MCP without an agent or skills
+
+Keep the **All** tab visible in the corresponding browser. From the repository root, run the walkthrough for a running example.
 
 ```sh
-docker compose exec -T mcp npm run demo
+docker compose -f dotnet/compose.yaml exec -T mcp dotnet demo/Daymark.Demo.dll
+docker compose -f javascript/compose.yaml exec -T mcp npm run demo
 ```
 
-The [walkthrough](demo/walkthrough.js) uses a real MCP client. It discovers the four tools, creates a temporary task, finds it in the list, marks it complete and deletes it. Watch the terminal for tool calls and the browser for changes. The page refreshes every three seconds. Let the walkthrough finish so it can remove its task.
+Each client discovers the four MCP tools, creates a temporary task, finds it, completes it and removes it. Watch the terminal for calls and the browser for changes every three seconds. Let the walkthrough finish so it can clean up. Neither client needs Codex or a model key.
 
-## Show what Codex adds
+### 3. Combine a skill with MCP
 
-The walkthrough calls the tools directly. To demonstrate how an agent chooses tools, open this folder as a trusted project in Codex and start a new chat. Try these prompts in order.
+Open **one example folder** as the trusted Codex project and start a new chat. Both register a server named `daymark`. The selected folder determines which server and task list Codex uses. Run `codex mcp get daymark` inside that folder to check the URL.
 
-| Ask Codex | What to watch for |
-| --- | --- |
-| `Use $capture-tasks to add “Book a train ticket” as a high priority personal task.` | The task appears in the browser. Repeat the prompt to show the skill’s duplicate check. |
-| `Use $plan-day to pick my next three tasks.` | Codex reads the list and suggests a plan without changing it. |
-| `Mark “Book a train ticket” complete in Daymark.` | Codex looks up the task ID and updates that row. Check the Completed tab. |
+1. Ask `Use $capture-tasks to add “Book a train ticket” as a high priority personal task.` Repeat the prompt to see the skill check for an active duplicate.
+2. Ask `Use $plan-day to pick my next three tasks.` The skill reads live tasks and recommends a plan.
+3. Ask `Mark “Book a train ticket” complete in Daymark.` Check the Completed tab in the matching browser.
 
-[AGENTS.md](AGENTS.md) tells Codex when to use each skill. [capture-tasks](.agents/skills/capture-tasks/SKILL.md) and [plan-day](.agents/skills/plan-day/SKILL.md) describe the workflows. The [project configuration](.codex/config.toml) tells Codex where to connect.
+## Compare the code
 
-## How the parts fit together
+Each stack follows the same request path. The browser and the MCP server call the same REST API. Only the web service connects to PostgreSQL.
 
 ```mermaid
-flowchart TD
-    rules["AGENTS.md and skills"] -. guide .-> codex["Codex"]
-    demo["Terminal walkthrough"]
-    browser["Daymark browser"]
-    subgraph stack["Docker Compose"]
-        mcp["mcp · MCP server"]
-        web["web · browser files and REST API"]
-        db[("db · PostgreSQL")]
-        mcp <-->|HTTP /api/todos| web
-        web <-->|SQL| db
-    end
-    codex <-->|MCP on port 3001| mcp
-    demo <-->|MCP| mcp
-    browser <-->|HTTP on port 3000| web
-    db --- volume[("Persistent tasks volume")]
+flowchart LR
+    skills["AGENTS.md and skills"] -. guide .-> agent["Codex"]
+    agent <-->|Tool calls| mcp["MCP server"]
+    demo["Walkthrough client"] <-->|Tool calls| mcp
+    mcp <-->|HTTP| api["REST API"]
+    browser["Browser"] <-->|HTTP| api
+    api <-->|SQL| db[("PostgreSQL")]
 ```
 
-The MCP SDK handles tool discovery and message transport. Daymark defines the tools and translates calls into HTTP requests. Only the web service connects to PostgreSQL. You can still use the browser when the MCP server is offline.
-
-| MCP tool | REST request | SQL operation |
+| Follow one task through the stack | .NET | JavaScript |
 | --- | --- | --- |
-| `list_todos` | `GET /api/todos` | `SELECT` |
-| `create_todo` | `POST /api/todos` | `INSERT` |
-| `update_todo` | `PATCH /api/todos/:id` | `UPDATE` |
-| `delete_todo` | `DELETE /api/todos/:id` | `DELETE` |
+| Project instructions | [AGENTS.md](dotnet/AGENTS.md) | [AGENTS.md](javascript/AGENTS.md) |
+| Skills | [.agents/skills](dotnet/.agents/skills/) | [.agents/skills](javascript/.agents/skills/) |
+| MCP configuration | [config.toml](dotnet/.codex/config.toml) | [config.toml](javascript/.codex/config.toml) |
+| Walkthrough | [Program.cs](dotnet/demo/Program.cs) | [walkthrough.js](javascript/demo/walkthrough.js) |
+| MCP host | [Program.cs](dotnet/src/Daymark.Mcp/Program.cs) | [server.js](javascript/src/mcp/server.js) |
+| MCP tool definitions | [TodoTools.cs](dotnet/src/Daymark.Mcp/TodoTools.cs) | [tools.js](javascript/src/mcp/tools.js) |
+| REST endpoints | [TodoRoutes.cs](dotnet/src/Daymark.Web/TodoRoutes.cs) | [routes.js](javascript/src/api/routes.js) |
+| Validation | [Todos.cs](dotnet/src/Daymark.Shared/Todos.cs) | [todo-schema.js](javascript/src/shared/todo-schema.js) |
+| PostgreSQL queries | [TodoStore.cs](dotnet/src/Daymark.Web/TodoStore.cs) | [postgres.js](javascript/src/api/postgres.js) |
+| Browser | [wwwroot](dotnet/src/Daymark.Web/wwwroot/) | [browser](javascript/src/browser/) |
 
-## Follow one edit through the code
+## Test and stop
 
-For a live code tour, start with the request to complete a task. Use ID 7 as an example.
-
-1. [src/mcp/tools.js](src/mcp/tools.js) maps `update_todo({id: 7, completed: true})` to `PATCH /api/todos/7`. The [MCP server](src/mcp/server.js) handles the connection.
-2. [src/api/routes.js](src/api/routes.js) validates the ID and request body using [the shared schema](src/shared/todo-schema.js). Creation defaults apply only to new tasks.
-3. [src/api/postgres.js](src/api/postgres.js) updates the row and returns it. [db/](db/) contains the table definition and sample data in execution order.
-4. [src/browser/app.js](src/browser/app.js) fetches the updated list. [task-list.js](src/browser/task-list.js) displays the completed row. [dialogs.js](src/browser/dialogs.js) handles forms and agent setup.
-
-The [web server](src/api/server.js) serves the browser and mounts the API routes. [compose.yaml](compose.yaml) wires up the services and persistent volume.
-
-## Verify and stop
+Run the matching test command from the repository root with the stack running.
 
 ```sh
-docker compose exec -T mcp npm test
-docker compose ps
-docker compose down
+docker compose -f dotnet/compose.yaml run --rm --build tests
+docker compose -f javascript/compose.yaml exec -T mcp npm test
 ```
 
-[Tests](tests/) cover validation, browser assets and a round trip between MCP and the API. Stopping the stack keeps the named volume. The SQL files run only on a fresh database.
+Stop each project separately. These commands preserve both database volumes.
 
-If Codex cannot find the tools, run `codex mcp get daymark` from this folder and check [MCP health](http://127.0.0.1:3001/health) and [web and database health](http://127.0.0.1:3000/health). The Streamable HTTP endpoint is `http://127.0.0.1:3001/mcp`. A browser GET there returns 405 because this server expects MCP POST requests.
+```sh
+docker compose -f dotnet/compose.yaml down
+docker compose -f javascript/compose.yaml down
+```
 
-This local demo binds to loopback without a login. Any local client with access can modify tasks. PostgreSQL has no published port. Set `POSTGRES_PASSWORD` before first startup to override the demo password.
+Both demos bind to loopback and have no login. Use them for local development. PostgreSQL has no published host port.
