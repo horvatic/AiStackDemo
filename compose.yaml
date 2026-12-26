@@ -20,7 +20,7 @@ services:
       POSTGRES_DB: daymark
     volumes:
       - tasks:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "daymark", "-d", "daymark"]
       interval: 3s
@@ -42,11 +42,12 @@ services:
 
   mcp:
     <<: *app
-    command: ["node", "mcp.js"]
+    command: ["node", "src/mcp/server.js"]
     ports:
       - "127.0.0.1:3001:3000"
     environment:
       API_URL: http://web:3000
+      MCP_URL: http://127.0.0.1:3000/mcp
     depends_on:
       web:
         condition: service_healthy

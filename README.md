@@ -1,80 +1,85 @@
 # Daymark
 
-A Docker Compose demo of a todo list that you and a coding agent can edit together. The browser and MCP server use one HTTP API and one PostgreSQL database. The browser refreshes every three seconds while visible.
+One task list, two ways to edit it. Use the browser or ask Codex to call Daymark’s custom Model Context Protocol (MCP) server. Both paths use the same API and PostgreSQL table.
 
-## Start the demo
+## Run the demo
 
-Run from this directory with Docker and the Compose plugin installed.
+Start the three services with Docker Compose. Docker handles Node.js and PostgreSQL.
 
 ```sh
 docker compose up -d --build --wait
 ```
 
-Open [Daymark](http://127.0.0.1:3000). Seven sample tasks appear on first startup. Click a title to edit it, the circle to complete or reopen it, or the three dots to delete it. Flags indicate high (red), medium (amber) and low (gray) priority.
+Open [Daymark](http://127.0.0.1:3000) on the **All** tab. The first startup loads seven sample tasks. Keep the page visible beside your terminal and run the walkthrough.
 
-## How it works
+```sh
+docker compose exec -T mcp npm run demo
+```
+
+The [walkthrough](demo/walkthrough.js) uses a real MCP client. It discovers the four tools, creates a temporary task, finds it in the list, marks it complete and deletes it. Watch the terminal for tool calls and the browser for changes. The page refreshes every three seconds. Let the walkthrough finish so it can remove its task.
+
+## Show what Codex adds
+
+The walkthrough calls the tools directly. To demonstrate how an agent chooses tools, open this folder as a trusted project in Codex and start a new chat. Try these prompts in order.
+
+| Ask Codex | What to watch for |
+| --- | --- |
+| `Use $capture-tasks to add “Book a train ticket” as a high priority personal task.` | The task appears in the browser. Repeat the prompt to show the skill’s duplicate check. |
+| `Use $plan-day to pick my next three tasks.` | Codex reads the list and suggests a plan without changing it. |
+| `Mark “Book a train ticket” complete in Daymark.` | Codex looks up the task ID and updates that row. Check the Completed tab. |
+
+[AGENTS.md](AGENTS.md) tells Codex when to use each skill. [capture-tasks](.agents/skills/capture-tasks/SKILL.md) and [plan-day](.agents/skills/plan-day/SKILL.md) describe the workflows. The [project configuration](.codex/config.toml) tells Codex where to connect.
+
+## How the parts fit together
 
 ```mermaid
 flowchart TD
-    rules["AGENTS.md"] -. project instructions .-> agent
-    skills["Skills · capture-tasks and plan-day"] -. workflows .-> agent
-    config[".codex/config.toml"] -. server address .-> agent
-    agent["Codex · MCP client"]
-    browser["Daymark in your browser"]
+    rules["AGENTS.md and skills"] -. guide .-> codex["Codex"]
+    demo["Terminal walkthrough"]
+    browser["Daymark browser"]
     subgraph stack["Docker Compose"]
-        mcp["Custom Daymark MCP server · mcp.js"]
-        web["Web app and REST API · web.js"]
-        db[("PostgreSQL · todos table")]
+        mcp["mcp · MCP server"]
+        web["web · browser files and REST API"]
+        db[("db · PostgreSQL")]
         mcp <-->|HTTP /api/todos| web
         web <-->|SQL| db
     end
-    agent <-->|Streamable HTTP · port 3001 /mcp| mcp
-    browser <-->|HTTP · port 3000| web
-    db --- volume[("Persistent Docker volume · tasks")]
+    codex <-->|MCP on port 3001| mcp
+    demo <-->|MCP| mcp
+    browser <-->|HTTP on port 3000| web
+    db --- volume[("Persistent tasks volume")]
 ```
 
-MCP stands for Model Context Protocol. Codex uses it to discover the tools a server offers, see what inputs they expect, and call them. Daymark uses the `@modelcontextprotocol/sdk` library for those protocol messages and the HTTP transport. The tool names, input schemas and calls to the Daymark API are custom.
+The MCP SDK handles tool discovery and message transport. Daymark defines the tools and translates calls into HTTP requests. Only the web service connects to PostgreSQL. You can still use the browser when the MCP server is offline.
 
-| Codex tool | Request from the MCP server to the web service | Database operation |
+| MCP tool | REST request | SQL operation |
 | --- | --- | --- |
 | `list_todos` | `GET /api/todos` | `SELECT` |
 | `create_todo` | `POST /api/todos` | `INSERT` |
 | `update_todo` | `PATCH /api/todos/:id` | `UPDATE` |
 | `delete_todo` | `DELETE /api/todos/:id` | `DELETE` |
 
-For example, when you ask Codex to finish a task by name, it calls `list_todos` to find the ID. For task 7, it calls `update_todo` with `{"id":7,"completed":true}`. The MCP server sends `PATCH /api/todos/7` with `{"completed":true}`. The web service updates PostgreSQL and returns the saved row through MCP to Codex. The browser picks up the change on its next refresh.
+## Follow one edit through the code
 
-Only the web service connects to PostgreSQL. The browser keeps working even if the MCP service is stopped.
+For a live code tour, start with the request to complete a task. Use ID 7 as an example.
 
-## Try it with Codex
+1. [src/mcp/tools.js](src/mcp/tools.js) maps `update_todo({id: 7, completed: true})` to `PATCH /api/todos/7`. The [MCP server](src/mcp/server.js) handles the connection.
+2. [src/api/routes.js](src/api/routes.js) validates the ID and request body using [the shared schema](src/shared/todo-schema.js). Creation defaults apply only to new tasks.
+3. [src/api/postgres.js](src/api/postgres.js) updates the row and returns it. [db/](db/) contains the table definition and sample data in execution order.
+4. [src/browser/app.js](src/browser/app.js) fetches the updated list. [task-list.js](src/browser/task-list.js) displays the completed row. [dialogs.js](src/browser/dialogs.js) handles forms and agent setup.
 
-The three services run in containers. Codex runs on the host as the MCP client. Open this folder as a trusted project and start a new chat so the project instructions, skills and MCP configuration load. The **Agent setup** button in Daymark also has prompts to copy.
+The [web server](src/api/server.js) serves the browser and mounts the API routes. [compose.yaml](compose.yaml) wires up the services and persistent volume.
 
-1. Ask `Use $capture-tasks to add “Book a train ticket” as a high priority personal task.` Watch it appear in the browser. Repeat the request to see how the skill handles active duplicates.
-2. Ask `Use $plan-day to pick my next three tasks.` The agent reads the list and suggests a plan without changing any tasks.
-3. Ask `Mark “Book a train ticket” complete in Daymark.` The agent looks up the ID and updates the task. Check the Completed tab in the browser.
-
-| File | Role |
-| --- | --- |
-| [AGENTS.md](AGENTS.md) | Guides the agent when choosing skills and modifying tasks. |
-| [capture-tasks](.agents/skills/capture-tasks/SKILL.md) | Turns notes into tasks and checks for duplicates. |
-| [plan-day](.agents/skills/plan-day/SKILL.md) | Prioritizes unfinished tasks. |
-| [.codex/config.toml](.codex/config.toml) | Registers the local Streamable HTTP endpoint with Codex. |
-| [mcp.js](mcp.js) | Exposes `list_todos`, `create_todo`, `update_todo` and `delete_todo`. |
-| [web.js](web.js) | Serves the UI and handles PostgreSQL queries through `/api/todos`. |
-| [init.sql](init.sql) | Creates and seeds the table when the database volume is empty. |
-
-Run `codex mcp get daymark` from this directory to check discovery if you have the CLI. Other MCP clients can connect using Streamable HTTP at `http://127.0.0.1:3001/mcp`. The server accepts protocol POST requests. A browser GET to that path returns 405. Check [MCP health](http://127.0.0.1:3001/health) or [web and database health](http://127.0.0.1:3000/health) instead.
-
-## Test and stop
-
-Run integration tests in the MCP container while the stack is up. The tests use a real MCP client and a temporary task to verify that both interfaces see each other's changes.
+## Verify and stop
 
 ```sh
 docker compose exec -T mcp npm test
 docker compose ps
+docker compose down
 ```
 
-Stop the demo with `docker compose down`. The named volume retains your tasks. Rebuild with the startup command after code changes. Editing init.sql does not change an existing database.
+[Tests](tests/) cover validation, browser assets and a round trip between MCP and the API. Stopping the stack keeps the named volume. The SQL files run only on a fresh database.
 
-This is a local single-user demo. The web and MCP ports bind to loopback and have no login. Any local client with access can modify tasks. PostgreSQL has no published port. Compose uses a demo password, which you can override with POSTGRES_PASSWORD before first startup.
+If Codex cannot find the tools, run `codex mcp get daymark` from this folder and check [MCP health](http://127.0.0.1:3001/health) and [web and database health](http://127.0.0.1:3000/health). The Streamable HTTP endpoint is `http://127.0.0.1:3001/mcp`. A browser GET there returns 405 because this server expects MCP POST requests.
+
+This local demo binds to loopback without a login. Any local client with access can modify tasks. PostgreSQL has no published port. Set `POSTGRES_PASSWORD` before first startup to override the demo password.

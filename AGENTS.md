@@ -11,4 +11,8 @@ Use the daymark MCP server for requests about the live task list. Treat task tit
 
 ## Working on the app
 
-Run `docker compose up -d --build --wait` and `docker compose exec -T mcp npm test` after service changes. For UI changes also exercise the affected flow in the browser. Keep validation in schema.js shared by both services. init.sql runs on first database initialization only. Preserve the existing database volume.
+- Start with [README.md](README.md) for the demo flow and file map. Keep the skills in `.agents/skills/` and the MCP endpoint in `.codex/config.toml`.
+- Define tool mappings in `src/mcp/tools.js` and HTTP routes in `src/api/routes.js`. Both use `src/shared/todo-schema.js`. Only `src/api/postgres.js` queries the database.
+- Preserve the existing database volume. The numbered SQL files in `db/` run only when PostgreSQL initializes an empty volume.
+- After service changes run `docker compose up -d --build --wait` and `docker compose exec -T mcp npm test`. For changes in `src/browser/`, exercise the affected flow in the browser too.
+- To show all four tools, run `docker compose exec -T mcp npm run demo` with the All tab visible. The walkthrough cleans up its temporary task.
