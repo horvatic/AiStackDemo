@@ -1,16 +1,16 @@
 import {readFile,access} from 'node:fs/promises'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
-import {root,godot} from './inspect.mjs'
-import pkg from '../package.json' with {type:'json'}
-import lock from '../package-lock.json' with {type:'json'}
+import {root,godot} from './inspect.js'
+import pkg from '../../package.json' with {type:'json'}
+import lock from '../../package-lock.json' with {type:'json'}
 import {existsSync} from 'node:fs'
 
 export const architecture={
   Godot:'One GDScript engine powers the playable export and the isolated checks. JavaScript never decides whether a plant blooms.',
   Progress:'User storage holds stars, settings, designs and garden plots. MCP has no game controls or save access.',
   Scores:'The browser can post a nickname and daily turn count to the same local instance. The standalone HTTP router keeps ten daily entries.',
-  Development:'Codex reads project guidance and skills on the host. The Node service exposes test reports and resources from the Docker snapshot.',
+  Development:'Codex reads project guidance and skills on the host. The MCP service calls the web API. Only web runs Godot and stores check reports in PostgreSQL.',
   Verification:'The rendered comparison uses a fixed opening scene with animation and storage disabled. A person reviews changes to the baseline.'
 }
 export const rules={
@@ -23,13 +23,13 @@ export const rules={
 export const files={
   scene:'game/garden.gd',tiles:'game/tile.gd',engine:'game/flow.gd',content:'game/levels.gd',
   history:'game/round.gd',progress:'game/profile.gd',art:'game/landscape.gd',sounds:'game/sounds.gd',
-  checks:'game/tests/inspect.gd',render:'game/tests/capture.gd',service:'server/index.mjs',standings:'server/scores.mjs'
+  checks:'game/tests/inspect.gd',render:'game/tests/capture.gd',service:'src/api/server.js',standings:'src/api/scores.js',routes:'src/api/routes.js',database:'src/api/postgres.js'
 }
-export const project={...files,skills:'.agents/skills',build:'docker compose up --build --wait',test:'docker compose exec -T sproutworks npm test'}
+export const project={...files,mcp:'src/mcp/server.js',tools:'src/mcp/tools.js',demo:'demo/walkthrough.js',skills:'.agents/skills',build:'docker compose up --build --wait',test:'docker compose exec -T mcp npm test'}
 export const flags={campaign:true,daily:true,workshop:true,freePlay:true,leaderboard:'Web only, opt-in',language:'English',modelRequired:false}
 export const build={version:pkg.version,node:process.version,platform:process.platform,arch:process.arch,packages:Object.keys(lock.packages).length-1,web:existsSync(root+'web/index.wasm')}
 export async function assets(){
-  const paths=[...Object.values(files),'game/garden.tscn','game/project.godot','game/export_presets.cfg','server/public/GODOT-LICENSE.txt','server/public/GODOT-COPYRIGHT.txt']
+  const paths=[...Object.values(files),'game/garden.tscn','game/project.godot','game/export_presets.cfg','src/browser/GODOT-LICENSE.txt','src/browser/GODOT-COPYRIGHT.txt']
   if(build.web)paths.push('web/index.wasm','web/index.pck','web/index.html','web/index.js')
   const missing=[]
   for(const p of paths)try{await access(root+p)}catch{missing.push(p)}

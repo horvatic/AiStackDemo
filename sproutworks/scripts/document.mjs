@@ -1,8 +1,8 @@
 import {writeFile} from 'node:fs/promises'
-import {tools,prompts} from './index.mjs'
-import {workflows} from './workflows.mjs'
-import {architecture,build} from './evidence.mjs'
-import {inspect,root} from './inspect.mjs'
+import {tools,prompts} from '../src/shared/diagnostics.js'
+import {workflows} from '../src/shared/workflows.js'
+import {architecture,build} from '../src/api/evidence.js'
+import {inspect,root} from '../src/api/inspect.js'
 const notes=process.argv.includes('--notes')
 const report=await inspect()
 const count=report.audit.reduce((n,c)=>n+c.cases,0)

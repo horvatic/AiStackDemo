@@ -34,12 +34,28 @@ function start(lab){
   $('region').onchange=showLevels
   $('manual').innerHTML=lab.release.manual.map(m=>'<label><input type="checkbox"> '+m+'</label>').join('')+'<p>Checklist for this browser session only.</p>'
 }
-async function refresh(){
+$('audit').onclick=async()=>{
+  const button=$('audit')
+  button.disabled=true
+  button.textContent='Checking…'
   try{
-    const lab=await (await fetch('/lab')).json()
+    const response=await fetch('/api/checks',{method:'POST'})
+    if(!response.ok)throw new Error()
+    await refresh(false)
+    button.textContent='Run checks'
+  }catch{
+    button.textContent='Check failed · Retry'
+  }finally{
+    button.disabled=false
+  }
+}
+async function refresh(poll=true){
+  try{
+    const lab=await (await fetch('/api/lab')).json()
     if(!latest)start(lab)
     latest=lab
     $('summary').innerHTML=row('Build',lab.build.version)+row('Godot',lab.godot.split('-')[0])+row('MCP tools',lab.tools.length)+row('Skills',lab.workflows.length)
+    $('run').textContent='Run #'+lab.run.id+' · '+lab.run.checkedAt.slice(11,19)+' UTC'
     $('checks').innerHTML=lab.audit.map(c=>row(c.name,(c.cases-c.failures)+' / '+c.cases)).join('')
     showLevels()
     $('events').innerHTML=lab.activity.slice(0,8).map(a=>row(a.tool,a.result+' · '+a.time.slice(11,19)+' UTC')).join('')||'Waiting for the first MCP call.'
@@ -47,9 +63,9 @@ async function refresh(){
     $('gates').innerHTML=lab.release.gates.map(g=>row(g.label,g.pass?'Passed':'Review')).join('')+row('Files checked',lab.inventory.checked)+row('Locked packages',lab.build.packages)
     const v=lab.visual,m=lab.metrics
     $('comparison').textContent=v.status+(v.changedPixels>=0?' · '+v.changedPixels+' changed pixels at '+v.width+' × '+v.height:'')
-    if(frameId!==v.meanFrameMs){frameId=v.meanFrameMs;$('frame').src='/frame.png?t='+Date.now()}
+    if(frameId!==v.meanFrameMs){frameId=v.meanFrameMs;$('frame').src='/api/frame.png?t='+Date.now()}
     $('metrics').innerHTML=row('Average flow check ('+m.samples+' samples)',m.meanFlowUs.toFixed(2)+' µs')+row('Average frame',v.meanFrameMs?v.meanFrameMs.toFixed(2)+' ms':'Unavailable')+row('Static memory',(m.staticBytes/1048576).toFixed(2)+' MiB')+row('Peak memory',(m.peakBytes/1048576).toFixed(2)+' MiB')
   }catch{$('summary').textContent='Disconnected. Check Docker Compose.'}
-  setTimeout(refresh,2500)
+  if(poll)setTimeout(refresh,2500)
 }
 refresh()

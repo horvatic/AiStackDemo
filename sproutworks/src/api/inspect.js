@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
 
-export const root = fileURLToPath(new URL('../', import.meta.url))
+export const root = fileURLToPath(new URL('../../', import.meta.url))
 export const godot = process.env.GODOT_BIN || (existsSync(root+'.tools/godot') ? root+'.tools/godot' : 'godot')
 
 export async function inspect(project=root+"game") {

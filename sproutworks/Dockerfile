@@ -15,7 +15,7 @@ RUN set -eux; \
     unzip -j "${name}_export_templates.tpz" 'templates/web*release*.zip' -d "$dest"; \
     rm "${name}_linux.x86_64.zip" "${name}_export_templates.tpz"; godot --version
 
-FROM engine AS web
+FROM engine AS export
 WORKDIR /app
 COPY game game
 RUN mkdir web && godot --headless --path game --import && godot --headless --path game --export-release Web /app/web/index.html && test -s web/index.wasm
@@ -23,24 +23,39 @@ RUN mkdir web && godot --headless --path game --import && godot --headless --pat
 FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libgl1 libx11-6 libxcursor1 libxi6 libxinerama1 libxrandr2 libxrender1 libasound2 libfontconfig1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
+
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS dependencies
+WORKDIR /app
 COPY package*.json ./
-COPY server/sources.mjs server/sources.mjs
+COPY scripts/sources.mjs scripts/sources.mjs
 ENV NPM_CONFIG_REGISTRY=https://registry.npmjs.org/
-RUN node server/sources.mjs && npm ci --ignore-scripts --no-audit --no-fund && npm audit signatures
+RUN node scripts/sources.mjs && npm ci --ignore-scripts --no-audit --no-fund && npm audit signatures
+COPY src/shared src/shared
+ENV BIND_ADDRESS=0.0.0.0 PORT=3000
+EXPOSE 3000
+
+FROM dependencies AS mcp
+COPY src/mcp src/mcp
+COPY demo demo
+COPY tests/integration.test.js tests/integration.test.js
+USER node
+CMD ["node", "src/mcp/server.js"]
+
+FROM runtime AS web
+COPY --from=dependencies /app /app
 COPY --from=engine /usr/local/bin/godot /usr/local/bin/godot
-RUN mkdir /scores && chown node:node /scores
-ENV SCORE_DIR=/scores
-FROM runtime AS app
+RUN mkdir /scores /app/docs && chown node:node /scores /app/docs
+ENV SCORE_DIR=/scores BIND_ADDRESS=0.0.0.0 PORT=3000
+COPY src/api src/api
+COPY tests/scores.test.js tests/scores.test.js
+RUN node --test tests/scores.test.js
 COPY game game
-COPY server server
+COPY src/browser src/browser
 COPY scripts scripts
-RUN mkdir /app/docs && chown node:node /app/docs
 COPY AGENTS.md ./
 COPY docs/greenhouse.png /app/reference.png
 COPY .agents/skills .agents/skills
-COPY --from=web /app/web web
-ENV BIND_ADDRESS=0.0.0.0
+COPY --from=export /app/web web
 USER node
-RUN npm test
-EXPOSE 5178
-CMD ["node", "server/index.mjs"]
+EXPOSE 3000
+CMD ["node", "src/api/server.js"]

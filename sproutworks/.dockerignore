@@ -2,9 +2,13 @@
 !package.json
 !package-lock.json
 !scripts/
-!scripts/check.sh
-!server/
-!server/**
+!scripts/**
+!src/
+!src/**
+!tests/
+!tests/**
+!demo/
+!demo/**
 !game/
 !game/**
 game/.godot/

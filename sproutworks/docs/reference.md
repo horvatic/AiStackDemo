@@ -10,7 +10,7 @@ Generated from the local project. Use npm run docs to refresh.
 
 **Scores** The browser can post a nickname and daily turn count to the same local instance. The standalone HTTP router keeps ten daily entries.
 
-**Development** Codex reads project guidance and skills on the host. The Node service exposes test reports and resources from the Docker snapshot.
+**Development** Codex reads project guidance and skills on the host. The MCP service calls the web API. Only web runs Godot and stores check reports in PostgreSQL.
 
 **Verification** The rendered comparison uses a fixed opening scene with animation and storage disabled. A person reviews changes to the baseline.
 
@@ -24,7 +24,7 @@ Generated from the local project. Use npm run docs to refresh.
 
 **level_catalog** Inspect aggregate campaign content without layouts.
 
-**audit_rules** Run headless Godot checks.
+**audit_rules** Run headless checks and record the aggregate results.
 
 **get_build_info** Identify the running build and platform.
 
@@ -32,11 +32,11 @@ Generated from the local project. Use npm run docs to refresh.
 
 **get_error_logs** List sanitized diagnostic failures from this process.
 
-**get_performance_metrics** Read timings and static memory of isolated Godot checks.
+**get_performance_metrics** Measure flow evaluation and static memory.
 
 **capture_test_scene** Render the fixed opening fixture without player data.
 
-**compare_screenshots** Compare the current fixture against the reviewed 1200×800 reference.
+**compare_screenshots** Compare the fixture against the reviewed reference.
 
 **validate_levels** Check campaign coverage, reachability and generated puzzles.
 
