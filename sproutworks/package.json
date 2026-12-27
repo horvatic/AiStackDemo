@@ -1,0 +1,26 @@
+{
+  "name": "sproutworks-dev",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/api/server.js",
+    "mcp": "node src/mcp/server.js",
+    "demo": "node demo/walkthrough.js",
+    "test": "node --test tests/*.test.js",
+    "audit:game": "node src/api/inspect.js",
+    "play": "node scripts/play.mjs",
+    "docs": "node scripts/document.mjs",
+    "notes": "node scripts/document.mjs --notes",
+    "ci": "sh scripts/check.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "express": "5.3.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,138 @@
+# Sproutworks
+
+**A greenhouse puzzle game for people and a development toolkit for AI-assisted engineering.** Rotate pipes, bring a garden into bloom and earn seeds for a garden of your own. The Godot game runs without a model, account or cloud service. Controls and onboarding are in English.
+
+## Run the demo
+
+Start the three services from this folder. Docker Compose handles Godot, Node.js and PostgreSQL. The first build requires Linux amd64 support and downloads about 1.35 GB of official Godot export templates plus the engine and base images.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Open [Dev Studio](http://127.0.0.1:5178/studio.html) on **Test explorer**. Keep the page visible beside the terminal and run the walkthrough.
+
+```sh
+docker compose exec -T mcp npm run demo
+```
+
+The [walkthrough](demo/walkthrough.js) uses a real Model Context Protocol (MCP) client without a model or API key. It discovers 16 tools, locates the rules, counts 70 stages and runs 1,808 isolated checks. Compare the terminal’s run number with **Test explorer**. **Agent activity** shows the calls as the page refreshes every 2.5 seconds. Click **Run checks** to start another run from the browser.
+
+Open [the game](http://127.0.0.1:5178/) in a WebGL 2 browser to play. Agents have no game controls or access to player saves.
+
+Upgrading from the single-container version? Use `docker compose up -d --build --wait --remove-orphans` once to retire the old service on port 5178. Reopen the project in Codex to pick up the MCP endpoint at `http://127.0.0.1:5179/mcp`.
+
+## Show what Codex adds
+
+Open this folder as a trusted project in Codex and start a new chat. [AGENTS.md](AGENTS.md) sets the boundaries for contributors. The [skills](.agents/skills) describe repeatable tasks. The [project configuration](.codex/config.toml) selects the local MCP server. Check the URL with `codex mcp get sproutworks`.
+
+| Ask Codex | What to watch for |
+| --- | --- |
+| `Use $garden-guide to write a short hint using only these facts. Click a pipe to turn it clockwise. Join matching openings to water every flower.` | This [writing skill](.agents/skills/garden-guide/SKILL.md) works with Docker stopped. |
+| `Use $garden-orientation to explain this project to a new developer. Trace a tile press and show how to verify a first change.` | The [orientation skill](.agents/skills/garden-orientation/SKILL.md) connects source files to the running build. Look for `get_architecture_decisions` in Agent activity. |
+| `Use $garden-qa to run audit_rules and get_release_readiness. Which checks still need a person?` | Compare the answer with **Test explorer**, **Visual review** and **Release**. |
+
+A small first contribution is to review the English help text in [the scene](game/garden.gd) against [the rules](game/flow.gd). Rebuild after changes so the agent checks the current code.
+
+## How the parts fit together
+
+```mermaid
+flowchart TD
+    rules["AGENTS.md and skills"] -. guide .-> codex["Codex"]
+    demo["Terminal walkthrough"] <-->|MCP| mcp
+    codex <-->|MCP on port 5179| mcp
+    studio["Dev Studio"] <-->|HTTP on port 5178| web
+    subgraph stack["Docker Compose"]
+        mcp["mcp · Node.js adapter"] <-->|HTTP /api| web["web · Express API and browser files"]
+        web <-->|SQL| db[("db · PostgreSQL reports")]
+        web --> fixtures["Isolated Godot checks"]
+    end
+```
+
+Only `web` connects to PostgreSQL and runs Godot. The browser and MCP adapter use the same API. The game and Dev Studio remain available if the MCP service stops. The tools are read-only with respect to game and project data. Running diagnostics records a report or refreshes the fixture image.
+
+| MCP tool | Web API | Result |
+| --- | --- | --- |
+| `get_architecture_decisions` | `GET /api/decisions` | Read project decisions from the build |
+| `level_catalog` | `GET /api/levels` | Read campaign metadata from the latest report |
+| `audit_rules` | `POST /api/checks` | Run headless Godot and store a new report |
+| `get_test_results` | `GET /api/checks/latest` | Read back the stored check groups |
+| `get_release_readiness` | `GET /api/release` | Combine the latest run with the visual and asset checks |
+
+## Follow one check through the code
+
+1. The [MCP host](src/mcp/server.js) registers [tool handlers](src/mcp/tools.js). The [shared definitions](src/shared/diagnostics.js) map `audit_rules` to `POST /api/checks`.
+2. The [web server](src/api/server.js) mounts [API routes](src/api/routes.js). Both the tool and **Run checks** call the same route. [The runner](src/api/inspect.js) starts [Godot checks](game/tests/inspect.gd) with isolated fixtures.
+3. [PostgreSQL queries](src/api/postgres.js) keep the latest 30 reports in [check_runs](db/01-schema.sql). A fresh run at startup gives the browser current results. No player progress or scores enter this table.
+4. [Dev Studio](src/browser/studio.js) fetches `GET /api/lab` to display the latest report and recent MCP operations. Only operation names, status and time appear in the activity list.
+
+## What we built and why
+
+| Component | Purpose | How it helps development |
+| --- | --- | --- |
+| [Game rules](game/flow.gd) and [level design](game/levels.gd) | Separate water connections and content from drawing | Check hundreds of relationships and every stage without a playthrough |
+| [Scene](game/garden.gd), [tiles](game/tile.gd), [round history](game/round.gd) and [profile](game/profile.gd) | Keep interaction, rendering, undo and long-term progress distinct | Trace a change to its owner and verify it on isolated data |
+| [Project guidance](AGENTS.md) and [17 skills](.agents/skills) | Keep decisions and workflows available across sessions | Onboard a teammate, review code, design levels, verify saves or draft a release |
+| [Node.js MCP server](src/mcp/server.js) | Give the development agent read-only evidence from the build | Inspect 16 tools, five resources and six prompt templates without exposing gameplay |
+| [Dev Studio](src/browser/studio.html) | Make engineering work observable | Check tool activity, timings, captures, readiness and unresolved manual checks |
+| [Docker Compose](compose.yaml) and [local checks](scripts/check.sh) | Run the same export and checks from a clean checkout | Verify dependencies, rebuild, run tests and generate local documentation |
+
+### Follow a player action
+
+A human press on a tile reaches `rotate_pipe` in the scene. The round records history and changes the selected tile. `Flow.state` evaluates connectivity and regional conditions. The scene refreshes the tiles and stores progress through the profile. The MCP service has no role in this path.
+
+For coordinated development, [the team skill](.agents/skills/garden-team/SKILL.md) separates acceptance criteria and handoffs. Three optional [Codex roles](.codex/agents) cover engineering, verification and writing. Explicitly request delegation when you want separate agents. One owner integrates their work and runs the full suite.
+
+![Developer orientation and checks](docs/studio.png)
+
+## Verify and stop
+
+Run the live integration tests and the isolated standings test from this folder. Stop the stack with `docker compose down` when finished. The named volumes preserve reports and daily standings.
+
+```sh
+docker compose exec -T mcp npm test
+docker compose exec -T web npm test
+```
+
+To rebuild, test and regenerate documentation in one command, run
+
+```sh
+sh scripts/check.sh
+```
+
+This local pipeline rebuilds Compose, verifies package sources, runs the integration suite and writes [the developer reference](docs/reference.md) and [draft release notes](docs/release.md). It never uploads artifacts. The [reference](docs/reference.md) lists every tool, skill and test group.
+
+The renderer samples 15 frames using a software driver. The flow benchmark covers 1,000 evaluations. These are diagnostic samples, not a performance guarantee for a player’s device. The comparison counts pixels whose summed RGB difference exceeds 0.1 in the fixed 1200 × 800 starting scene. Review changes before updating the reference. Human testing still matters for puzzle difficulty, audio, input, accessibility and save restoration.
+
+Optional native development uses Godot 4.5.1 and Node 24. Import [game/project.godot](game/project.godot) or set GODOT_BIN and use `npm run play`. With Node available run `node scripts/sources.mjs`, `npm ci --ignore-scripts`, `npm audit signatures` and `npm run audit:game`. The Node integration tests target the running Compose services. Use Docker for the browser export, daily standings and fixed-render comparison.
+
+## Play
+
+![The opening greenhouse](docs/greenhouse.png)
+
+- **Trail** has 70 stages in seven regions. Ten hand-drawn networks form the starting set. The other regions add branches, change the layout and introduce new rules. Completing a stage unlocks the next.
+- **Controls** use a pointer or Tab and Enter. Turn a pipe clockwise to connect two open ends. Each flower needs water. White dots show where water flows. Undo and Redo cover up to 128 changes in the current session. Reset restores the starting layout without taking away earned rewards.
+- **Stars** reward efficiency. Finish within the displayed target for three stars or within four extra turns for two. Every other clear still earns one. The target comes from the authored scramble and required actions. It is not necessarily the shortest route.
+- **Garden** lets you arrange seven flower varieties, rocks, lanterns and ponds on 25 plots. First clears outside the editor earn three seeds and improved campaign ratings earn bonus seeds. A new variety becomes available every three completed stages. Clearing a plot returns its seed.
+- **Daily** uses one UTC date seed. Choose whether to post a nickname and turn count after finishing. The ten best scores on this Docker instance reset at midnight UTC. Scores are on the honor system. There are no identity checks or global rankings.
+- **Free play** grows a fresh network and cycles through drought, rain, frost and mild spring weather. The current free-play layout lasts for the session.
+- **Create** lets you draw one path of 3–25 neighboring cells, save and test a shuffled version, or share its letter code yourself. The editor stores one design. Import a code to load another.
+- **Options** shows six achievements, a keyboard guide, high contrast, a motion toggle and locally generated sound effects.
+
+| Region | New challenge |
+| --- | --- |
+| Sunlit garden | Join branches and water every bud |
+| Dune oasis | Conserve the water supply by sealing leaks |
+| Rainforest | Route two springs to the plants and a storm drain |
+| Winter glasshouse | Thaw frozen pipes |
+| Glow caves | Lower the shade so the mushroom can grow |
+| Kyoto terraces | Open the valve, power the pump and maintain pressure for the upper beds |
+| Lunar nursery | Recycle water through the return inlet without leaks |
+
+Godot stores progress locally in the browser profile or native installation. The game imports completion credit from the original three stages and restores compatible layouts. The independent daily score table uses a Docker volume. MCP cannot read player progress, post scores, choose moves or control a board.
+
+## Package sources
+
+[Compose](compose.yaml) pins the official PostgreSQL image by digest. The [Dockerfile](Dockerfile) pins the official Node image by digest and installs packages from its signed Debian repositories. [Godot hashes](godot.sha512) are pinned to the official engine and template archives. The build verifies both downloads before extraction. The npm source check requires registry.npmjs.org and SHA-512 integrity on each entry. Install scripts are disabled and the build verifies registry signatures before tests. Registry signatures and publisher provenance are distinct. Only some packages have publisher attestations.
+
+[Godot license](src/browser/GODOT-LICENSE.txt) · [Third-party notices](src/browser/GODOT-COPYRIGHT.txt)

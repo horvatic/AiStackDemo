@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sproutworks · Developer studio</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="/" class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#335e46" d="M20 36Q20 10 3 12Q2 29 18 27V36M20 24Q17 4 37 4Q38 23 20 24"/></svg>Sproutworks</a><nav><a href="/">Play in Docker ↗</a><a href="/studio.html" class="active">Dev studio</a></nav></header>
+<main>
+  <section class="intro">
+    <div><small>SPROUTWORKS / ENGINEERING</small>
+    <h1>Dev Studio</h1>
+    <p>Explore how a Godot irrigation game uses AI for development. A separate Node.js service checks the same rules that players see. Agents can inspect results without controlling the game or opening a save.</p></div>
+    <div id="summary" aria-live="polite">Connecting to the local build…</div>
+  </section>
+  <nav id="tabs" aria-label="Studio sections">
+    <button data-tab="start" aria-pressed="true">Start here</button>
+    <button data-tab="skills">Workflows</button>
+    <button data-tab="quality">Test explorer</button>
+    <button data-tab="visual">Visual review</button>
+    <button data-tab="performance">Performance</button>
+    <button data-tab="release">Release</button>
+  </nav>
+  <section id="start" class="pair">
+    <div>
+      <h2>New to Sproutworks?</h2>
+      <div class="card"><small>FIRST DAY / 01</small><h3>Open the project</h3><p>Open the Sproutworks folder as a trusted project in Codex. Review <a href="/guide" target="_blank">AGENTS.md ↗</a> and start a new thread with Docker Compose running.</p><label><input type="checkbox" id="ready"> Project and services ready</label></div>
+      <div id="orientation"></div>
+      <div class="card"><small>FIRST DAY / 03</small><h3>Run the MCP walkthrough</h3><p>Watch Test explorer for a new run and Agent activity for each call. The walkthrough needs no model or game input.</p><code>docker compose exec -T mcp npm run demo</code></div>
+    </div>
+    <div><h2>What runs where?</h2>
+      <div class="card" id="architecture"></div>
+      <div class="card"><h3>Why these tools?</h3><p>Skills guide a repeatable task. MCP gives the agent read-only evidence from the local build. Dev Studio shows what ran so a developer can check the answer.</p></div>
+    </div>
+  </section>
+  <section id="skills" hidden><h2>Developer workflows</h2><p>Choose a task and paste its prompt into Codex. The feature workflow requests a local code edit.</p>
+    <input id="search" type="search" placeholder="Find a skill" aria-label="Find a skill">
+    <div id="workflows"></div>
+  </section>
+  <section id="quality" hidden class="pair">
+    <div><h2>Godot rule results</h2><button class="primary" id="audit">Run checks</button><p id="run" aria-live="polite"></p><div class="card" id="checks"></div></div>
+    <div><h2>Level explorer</h2><div class="card"><select id="region" aria-label="Region"></select><div id="levels"></div></div>
+    <div class="card"><h3>Diagnostic errors</h3><div id="errors"></div></div></div>
+  </section>
+  <section id="visual" hidden><h2>Opening scene comparison</h2><p id="comparison"></p><div class="pair">
+    <div><h3>Reviewed reference</h3><a href="/reference.png" target="_blank"><img src="/reference.png" alt="Reference opening scene"></a></div>
+    <div><h3>Current Godot capture</h3><a href="/api/frame.png" target="_blank"><img id="frame" alt="Current opening scene"></a></div>
+  </div><p>Run <code>capture_test_scene</code> in Codex to refresh. The fixed scene uses no player data. Manually review the other screens, motion and input.</p></section>
+  <section id="performance" hidden><h2>Godot measurements</h2><div class="card" id="metrics"></div><p>Flow time covers an isolated rule evaluation. Frame time covers 15 frames of the stationary opening scene on the container’s software renderer. Compare like builds on the same machine.</p></section>
+  <section id="release" hidden class="pair">
+    <div><h2>Automated checks</h2><div class="card" id="gates"></div></div>
+    <div><h2>Human signoff</h2><div class="card" id="manual"></div><p>Run <code>sh scripts/check.sh</code> from the project root for local verification, reference documentation and draft notes. The script keeps all work local.</p></div>
+  </section>
+  <section class="card activity"><h2>Agent activity</h2><p>Tool calls, resource reads and requested MCP prompts from connected clients. Prompt requests do not confirm task completion.</p><div id="events"></div></section>
+  <footer><a href="/GODOT-LICENSE.txt">Godot license</a> · <a href="/GODOT-COPYRIGHT.txt">Third-party notices</a></footer>
+</main>
+<script src="studio.js"></script>
+</html>

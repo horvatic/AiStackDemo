@@ -1,0 +1,64 @@
+name: sproutworks
+
+x-app: &app
+  init: true
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1))"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sproutworks
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sproutworks-local}
+      POSTGRES_DB: sproutworks
+    volumes:
+      - reports:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sproutworks", "-d", "sproutworks"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  web:
+    <<: *app
+    platform: linux/amd64
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:5178:3000"
+    environment:
+      PGHOST: db
+      PGUSER: sproutworks
+      PGPASSWORD: ${POSTGRES_PASSWORD:-sproutworks-local}
+      PGDATABASE: sproutworks
+    volumes:
+      - daily-data:/scores
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mcp:
+    <<: *app
+    build:
+      context: .
+      target: mcp
+    ports:
+      - "127.0.0.1:5179:3000"
+    environment:
+      API_URL: http://web:3000
+      MCP_URL: http://127.0.0.1:3000/mcp
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  reports:
+  daily-data:
