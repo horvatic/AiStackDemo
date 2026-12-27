@@ -1,0 +1,6 @@
+# All checks run inside Compose. Leave the developer's host ports free.
+services:
+  web:
+    ports: !reset []
+  mcp:
+    ports: !reset []

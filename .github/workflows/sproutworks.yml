@@ -1,0 +1,56 @@
+name: Sproutworks CI
+
+on:
+  pull_request:
+    paths:
+      - 'sproutworks/**'
+      - '.github/workflows/sproutworks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'sproutworks/**'
+      - '.github/workflows/sproutworks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sproutworks-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Godot, web API and MCP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: sproutworks
+    env:
+      COMPOSE_PROJECT_NAME: sproutworks-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      COMPOSE_FILE: compose.yaml:compose.ci.yaml
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Build the game and servers and run the full test suite
+        run: sh scripts/check.sh
+
+      - name: Verify the MCP walkthrough against PostgreSQL
+        run: docker compose exec -T mcp npm run demo
+
+      - name: Check generated documentation for drift
+        run: git diff --exit-code -- docs/reference.md docs/release.md
+
+      - name: Show service status and logs on failure
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color --tail 150
+
+      - name: Remove the isolated test stack
+        if: always()
+        run: docker compose down --volumes --timeout 10

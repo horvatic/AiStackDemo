@@ -14,6 +14,25 @@ async function read(path) {
   return response;
 }
 
+test('Web serves the Godot game, loader, WebAssembly and project data', async () => {
+  const home = await read('/');
+  assert.equal(home.redirected, false, 'Expected the game at /, not a redirect to Dev Studio');
+  const html = await home.text();
+  assert.match(html, /<canvas id="canvas"/);
+  assert.match(html, /<script src="index\.js"/);
+  const loader = await read('/index.js');
+  assert.match(loader.headers.get('content-type'), /javascript/);
+  assert((await loader.text()).length > 0);
+
+  // Check the file signatures without fetching the full engine on every test.
+  for (const [path, signature] of [['/index.wasm', '\0asm'], ['/index.pck', 'GDPC']]) {
+    const response = await fetch(api + path, { headers: { Range: 'bytes=0-3' } });
+    assert.equal(response.status, 206, path);
+    if (path.endsWith('.wasm')) assert.equal(response.headers.get('content-type'), 'application/wasm');
+    assert.equal(await response.text(), signature, path);
+  }
+});
+
 test('Web and MCP have independent routes', async () => {
   await read('/health');
   await read('/studio.html');

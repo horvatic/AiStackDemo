@@ -127,6 +127,26 @@ sh scripts/check.sh
 
 This local pipeline rebuilds Compose, verifies package sources, runs the integration suite and writes [the developer reference](docs/reference.md) and [draft release notes](docs/release.md). It never uploads artifacts. The [reference](docs/reference.md) lists every tool, skill and test group.
 
+### Continuous integration
+
+[Sproutworks CI](../.github/workflows/sproutworks.yml) runs in GitHub Actions for pull requests and pushes to `main` that change `sproutworks/` or the workflow itself. You can also start it from **Actions → Sproutworks CI → Run workflow**.
+
+1. The same [check script](scripts/check.sh) builds the Godot web export and the Node.js web and MCP images. Compose starts PostgreSQL and waits for all three services to be healthy.
+2. The tests fetch the game page, JavaScript loader, WebAssembly engine and project data over HTTP. They also check isolated standings, Godot rules, the reference image and MCP integration.
+3. The [walkthrough](demo/walkthrough.js) runs a fresh check through MCP and reads the report back from PostgreSQL through the web API. The job fails if the generated reference or release notes differ from the committed files.
+
+Each job has its own Compose project and volumes. The [CI override](compose.ci.yaml) removes published ports. On failure, inspect the service logs in the job before reproducing the checks locally. GitHub Actions removes the test stack after the run. The workflow has read-only repository access and publishes no images or releases.
+
+To reproduce the checks from this folder, run the following commands. The first command updates the generated Markdown files. Review any differences and include intended changes in your pull request.
+
+```sh
+sh scripts/check.sh
+docker compose exec -T mcp npm run demo
+git diff --exit-code -- docs/reference.md docs/release.md
+```
+
+### What still needs human review
+
 The renderer samples 15 frames using a software driver. The flow benchmark covers 1,000 evaluations. These are diagnostic samples, not a performance guarantee for a player’s device. The comparison counts pixels whose summed RGB difference exceeds 0.1 in the fixed 1200 × 800 starting scene. Review changes before updating the reference. Human testing still matters for puzzle difficulty, audio, input, accessibility and save restoration.
 
 Optional native development uses Godot 4.5.1 and Node 24. Import [game/project.godot](game/project.godot) or set GODOT_BIN and use `npm run play`. With Node available run `node scripts/sources.mjs`, `npm ci --ignore-scripts`, `npm audit signatures` and `npm run audit:game`. The Node integration tests target the running Compose services. Use Docker for the browser export, daily standings and fixed-render comparison.
