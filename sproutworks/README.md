@@ -57,7 +57,7 @@ Use $garden-architecture to trace player saves, daily scores and test
 reports. Show where each lives and what still works if MCP stops.
 ```
 
-**[Investigate a symptom](.agents/skills/garden-debug/SKILL.md)**
+**[Investigate a symptom](.agents/skills/garden-debug/SKILL.md)** · **MCP optional** for live error logs and fresh rule checks
 
 ```text
 Use $garden-debug to trace why a round might reset after a level edit.
@@ -78,7 +78,7 @@ Use $garden-accessibility to check focus and accessible names for empty
 cells in Garden and Create. What should a keyboard user test manually?
 ```
 
-**[Design a level](.agents/skills/garden-level-design/SKILL.md)**
+**[Design a level](.agents/skills/garden-level-design/SKILL.md)** · **MCP optional** for the running build’s level catalog and stored checks
 
 ```text
 Use $garden-level-design to compare how frost and pressure are introduced.
@@ -116,7 +116,7 @@ Use $garden-dependencies to run the lockfile source check and inspect
 the Docker and CI pins. List what remains unverified without installing packages.
 ```
 
-**[Check save compatibility](.agents/skills/garden-save-migration/SKILL.md)** · Godot 4.5.1 or Docker Compose
+**[Check save compatibility](.agents/skills/garden-save-migration/SKILL.md)** · Godot 4.5.1 or Docker Compose · **MCP optional** for `audit_rules` on the running build
 
 ```text
 Use $garden-save-migration to run the synthetic migration and reward checks.
@@ -127,21 +127,21 @@ Which tests cover repeat completions? Identify one missing compatibility case.
 
 Start or rebuild the [Docker Compose stack](#run-the-demo) and check `codex mcp get sproutworks`. Compare these results with [Dev Studio](http://127.0.0.1:5178/studio.html). These prompts can record a diagnostic report or refresh a fixture image.
 
-**[Verify quality](.agents/skills/garden-qa/SKILL.md)**
+**[Verify quality](.agents/skills/garden-qa/SKILL.md)** · **Uses MCP** for `audit_rules` and `get_release_readiness`
 
 ```text
 Use $garden-qa to run audit_rules and get_release_readiness. Give me the
 run number to compare with Test explorer and list what needs human review.
 ```
 
-**[Measure performance](.agents/skills/garden-performance/SKILL.md)**
+**[Measure performance](.agents/skills/garden-performance/SKILL.md)** · **Uses MCP** for `get_build_info`, `get_performance_metrics` and `capture_test_scene`
 
 ```text
 Use $garden-performance to collect three fresh flow and opening-frame
 samples on this build. Report the median, range and units for each.
 ```
 
-**[Compare the opening scene](.agents/skills/garden-visual-regression/SKILL.md)**
+**[Compare the opening scene](.agents/skills/garden-visual-regression/SKILL.md)** · **Uses MCP** for `capture_test_scene`
 
 ```text
 Use $garden-visual-regression to capture the opening scene once. Compare
@@ -152,14 +152,14 @@ it with the reference and explain which screens the pixel count cannot cover.
 
 **The next two prompts write files.** Review your working tree first and inspect the diff afterward.
 
-**[Build a feature](.agents/skills/garden-develop/SKILL.md)** · Godot 4.5.1 or Docker Compose
+**[Build a feature](.agents/skills/garden-develop/SKILL.md)** · Godot 4.5.1 or Docker Compose · **MCP optional** for live integration checks
 
 ```text
 Use $garden-develop to add a personal best indicator to the puzzle screen.
 Add a synthetic regression test showing that Reset preserves the best score.
 ```
 
-**[Prepare a release](.agents/skills/garden-release/SKILL.md)** · Docker Compose
+**[Prepare a release](.agents/skills/garden-release/SKILL.md)** · Docker Compose · **Uses MCP** through the integration tests and walkthrough
 
 ```text
 Use $garden-release to run the local checks and regenerate docs/reference.md
