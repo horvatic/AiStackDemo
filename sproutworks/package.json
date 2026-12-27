@@ -1,0 +1,23 @@
+{
+  "name": "sproutworks-dev",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test server/test.mjs",
+    "audit:game": "node server/inspect.mjs",
+    "play": "node server/play.mjs",
+    "docs": "node server/document.mjs",
+    "notes": "node server/document.mjs --notes",
+    "ci": "sh scripts/check.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "express": "5.3.0",
+    "zod": "4.6.7"
+  }
+}

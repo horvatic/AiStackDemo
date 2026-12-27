@@ -1,30 +1,47 @@
-# Daymark · .NET and JavaScript examples
+# AI Stack Demo
 
-Run the same todo app in two languages and follow a change from an AI agent through a custom Model Context Protocol (MCP) server to PostgreSQL. Each folder is a complete project with its own browser UI, API, MCP server, database scripts, tests, walkthrough, skills and Codex configuration.
+Explore how an AI agent uses project instructions, skills and the Model Context Protocol (MCP) in three independent Docker Compose projects.
 
-| | [.NET example](dotnet/README.md) | [JavaScript example](javascript/README.md) |
-| --- | --- | --- |
-| Implementation | C# · .NET 10 · ASP.NET Core · Npgsql | JavaScript · Node.js 24 · Express · pg |
-| Browser | [Open .NET on port 3000](http://127.0.0.1:3000) | [Open JavaScript on port 3100](http://127.0.0.1:3100) |
-| MCP endpoint | `http://127.0.0.1:3001/mcp` | `http://127.0.0.1:3101/mcp` |
-| Compose project | `daymark` | `daymark-js` |
-| PostgreSQL volume | `daymark_tasks` | `daymark-js_tasks` |
-| Source snapshot | [Current .NET implementation](https://github.com/horvatic/AiStackDemo/commit/2b70de148a08c715657bf50f1130318b9b5bebe5) | [Last JavaScript version before the .NET migration](https://github.com/horvatic/AiStackDemo/commit/fe1797ce8a5f11917eadfae54d504246d7cc9cef) |
+| Example | What to try | Browser | MCP endpoint |
+| --- | --- | --- | --- |
+| [Daymark · .NET](dotnet/README.md) | Follow a task from C# through ASP.NET Core to PostgreSQL. | [Task list](http://127.0.0.1:3000) | `http://127.0.0.1:3001/mcp` |
+| [Daymark · JavaScript](javascript/README.md) | Compare the same workflow in Node.js and Express. | [Task list](http://127.0.0.1:3100) | `http://127.0.0.1:3101/mcp` |
+| [Sproutworks · Godot](sproutworks/README.md) | Inspect a game's rules and test results with read-only MCP tools. | [Play](http://127.0.0.1:5178/) · [Dev Studio](http://127.0.0.1:5178/studio.html) | `http://127.0.0.1:5178/mcp` |
 
-**Both examples can run at the same time.** The .NET example keeps the original project name, ports and existing tasks. The restored JavaScript example uses separate host ports and storage. A fresh database starts with seven sample tasks. Changes in one example stay in that example.
+## Start an example
 
-## Start either or both
-
-Run these commands from the repository root. Docker with the Compose plugin is enough. Pick either line or run both.
+Run the matching command from the repository root. All three projects can run together on separate ports. Sproutworks requires Linux amd64 support and downloads about 1.35 GB of Godot export templates on the first build.
 
 ```sh
 docker compose -f dotnet/compose.yaml up -d --build --wait
 docker compose -f javascript/compose.yaml up -d --build --wait
+docker compose -f sproutworks/compose.yaml up -d --build --wait
 ```
 
-Open the browser links above. To work inside one folder, run `cd dotnet` or `cd javascript` and use `docker compose up -d --build --wait`. The folder READMEs use that convention.
+Each folder has its own README, `AGENTS.md`, skills and Codex configuration. Open the folder for the example you want to use.
 
-## Demonstrate skills and MCP independently
+## Sproutworks · AI-assisted game development
+
+People play a 70-stage greenhouse puzzle in Godot. The Node.js MCP server runs the same GDScript rules on isolated test data. That lets a developer check a change without giving the agent access to a player's board or saves.
+
+1. Open [Dev Studio](http://127.0.0.1:5178/studio.html) in a browser. Open [sproutworks/](sproutworks/) as a trusted project in Codex.
+2. Start a new chat and ask `Use $garden-orientation to explain the project and show how to verify a first change.`
+3. Ask `Call audit_rules on sproutworks and summarize the checks.` Compare the answer with **Test explorer** and the call recorded in **Agent activity**.
+
+Explore the [project guide](sproutworks/AGENTS.md), [orientation skill](sproutworks/.agents/skills/garden-orientation/SKILL.md), [MCP server](sproutworks/server/index.mjs) and [Godot checks](sproutworks/game/tests/inspect.gd). The [game and Dev Studio guide](sproutworks/README.md) also covers visual comparisons, performance and local release checks.
+
+## Daymark · compare two implementations
+
+Both versions run the same todo app. Each database starts with seven sample tasks and keeps changes separate.
+
+| | [.NET example](dotnet/README.md) | [JavaScript example](javascript/README.md) |
+| --- | --- | --- |
+| Implementation | C# · .NET 10 · ASP.NET Core · Npgsql | JavaScript · Node.js 24 · Express · pg |
+| Compose project | `daymark` | `daymark-js` |
+| PostgreSQL volume | `daymark_tasks` | `daymark-js_tasks` |
+| Source snapshot | [Current .NET implementation](https://github.com/horvatic/AiStackDemo/commit/2b70de148a08c715657bf50f1130318b9b5bebe5) | [Last JavaScript version before the .NET migration](https://github.com/horvatic/AiStackDemo/commit/fe1797ce8a5f11917eadfae54d504246d7cc9cef) |
+
+## Demonstrate skills and MCP independently with Daymark
 
 **A skill gives an agent instructions. An MCP server exposes tools to a client. Either can work without the other.**
 
@@ -49,15 +66,15 @@ Each client discovers the four MCP tools, creates a temporary task, finds it, co
 
 ### 3. Combine a skill with MCP
 
-Open **one example folder** as the trusted Codex project and start a new chat. Both register a server named `daymark`. The selected folder determines which server and task list Codex uses. Run `codex mcp get daymark` inside that folder to check the URL.
+Open **one Daymark folder** as the trusted Codex project and start a new chat. Both register a server named `daymark`. The selected folder determines which server and task list Codex uses. Run `codex mcp get daymark` inside that folder to check the URL.
 
 1. Ask `Use $capture-tasks to add “Book a train ticket” as a high priority personal task.` Repeat the prompt to see the skill check for an active duplicate.
 2. Ask `Use $plan-day to pick my next three tasks.` The skill reads live tasks and recommends a plan.
 3. Ask `Mark “Book a train ticket” complete in Daymark.` Check the Completed tab in the matching browser.
 
-## Compare the code
+## Compare the Daymark code
 
-Each stack follows the same request path. The browser and the MCP server call the same REST API. Only the web service connects to PostgreSQL.
+Each Daymark stack follows the same request path. The browser and the MCP server call the same REST API. Only the web service connects to PostgreSQL.
 
 ```mermaid
 flowchart LR
@@ -89,13 +106,15 @@ Run the matching test command from the repository root with the stack running.
 ```sh
 docker compose -f dotnet/compose.yaml run --rm --build tests
 docker compose -f javascript/compose.yaml exec -T mcp npm test
+docker compose -f sproutworks/compose.yaml exec -T sproutworks npm test
 ```
 
-Stop each project separately. These commands preserve both database volumes.
+Stop each project separately. These commands preserve the Daymark databases and the Sproutworks daily standings volume.
 
 ```sh
 docker compose -f dotnet/compose.yaml down
 docker compose -f javascript/compose.yaml down
+docker compose -f sproutworks/compose.yaml down
 ```
 
-Both demos bind to loopback and have no login. Use them for local development. PostgreSQL has no published host port.
+All three demos bind to loopback and have no login. Use them for local development. PostgreSQL has no published host port.

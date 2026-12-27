@@ -1,0 +1,17 @@
+services:
+  sproutworks:
+    platform: linux/amd64
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:5178:5178"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5178/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      start_period: 5s
+      timeout: 4s
+      retries: 4
+    volumes:
+      - daily-data:/scores
+volumes:
+  daily-data:
