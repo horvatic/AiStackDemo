@@ -1,17 +1,13 @@
 ---
 name: garden-orientation
-description: Explain the entire Sproutworks project to a new developer, walk through its architecture and AI tooling, and show how to start, change, verify and review it. Use for first-day onboarding or a full repository tour.
+description: Give a first-day tour of the entire Sproutworks project, including the game, architecture, development tools, setup and first contribution.
 ---
 
-Start at README.md, AGENTS.md, compose.yaml and game/project.godot. Check actual paths before citing them. If the server is available, use project_map, get_build_info, read_rules and get_architecture_decisions. Separate the running image from unbuilt changes. If offline, continue from the checkout and label the runtime checks still pending.
+Build the tour from the checkout. Read `README.md`, `AGENTS.md`, `compose.yaml`, `package.json` and `game/project.godot`. Locate relevant files with `git ls-files` and follow symbols with `rg -n`. A first-day explanation works offline. Keep it read-only unless the user also asks for changes or verification.
 
-Give a new teammate a guided explanation organized around these questions.
-
-1. What does a human player do, and why use a greenhouse puzzle to teach AI-assisted development? Explain game progression, plant rewards, daily challenges and creation tools. Avoid spoilers.
-2. What runs where? Draw a small diagram covering the Godot scene, web export, web API, MCP adapter, PostgreSQL reports, Docker build, browser storage, optional score service and host Codex client. Explain how read-only MCP stays separate from gameplay.
-3. How does one interaction work? Trace a generic tile press using actual function names through the scene, flow calculation, drawing and persistence. Explain the responsibilities of levels.gd, profile.gd and the test fixtures. Never load a player save.
-4. How do developers collaborate with AI? Distinguish persistent project guidance, the reusable skills, tools, resources, prompts and Dev Studio evidence. Walk through one read-only request from src/mcp/tools.js through src/api/routes.js to headless Godot and src/api/postgres.js. Show how Dev Studio retrieves the same report. Explain where ordinary source edits happen.
-5. How do I run and verify it? Give exact commands and local URLs. Include the independent MCP walkthrough in demo/walkthrough.js and explain how to verify its results in Test explorer. Cover dependencies, lockfile and signatures, rebuilds, CI, localization, visual checks and remaining human review. If asked to verify setup, run the documented checks and cite actual totals. Do not assume CI ran.
-6. Where should I start? Suggest a small first contribution, name the files and one acceptance check, and point to a narrower skill. Keep orientation read-only unless implementation is requested.
-
-Write for someone unfamiliar with Godot and MCP. Expand unfamiliar acronyms, link to the relevant source locations and explain why each boundary matters. End with a short checklist for the first day.
+1. Introduce the human player’s goal, progression, garden rewards, daily challenges and editor without spoilers. Explain why the same rules are useful for isolated engineering checks.
+2. Draw a small diagram from the Dockerfile and Compose services. Show the Godot export, local saves, optional standings, Dev Studio, Node web API, PostgreSQL reports, MCP adapter and host Codex client. Explain why agents cannot make moves.
+3. Trace one ordinary tile press from the scene signal to turn history, water calculation, redraw and persistence. Cite actual functions and distinguish authored levels from synthetic test fixtures.
+4. Explain project rules, specialist roles, reusable skills and ordinary workspace edits. Expand Model Context Protocol (MCP). Trace `audit_rules` through `src/shared/diagnostics.js`, the MCP handler, API route, Godot runner and report store to Test explorer. Explain tools, resources and prompts.
+5. Show exact local URLs, setup commands, package verification, the standalone demo and how to compare run numbers. Explain rebuilds, CI, English controls, visual coverage and human playtesting. Only report measured results when checked. If asked to verify setup, run the relevant checks and separate local evidence from hosted CI.
+6. End with a short first-day checklist and one small change, its files, a measurable acceptance check and a relevant follow-up skill.

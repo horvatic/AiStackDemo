@@ -1,6 +1,10 @@
 ---
 name: garden-architecture
-description: Explain ownership boundaries or propose an architectural decision for Sproutworks.
+description: Explain a Sproutworks design boundary or evaluate a proposed change to data ownership, services or interfaces.
 ---
 
-Use get_project_architecture and get_architecture_decisions, then check the code paths and compose.yaml. Identify state owners, read and write permissions, runtime dependencies and how to verify each boundary. Distinguish a proposal from a shipped decision. Explain implications for native, web, Docker, MCP and private player data. Produce a short decision record with rationale and testable consequences.
+Pick one concrete read or write and follow its callers with `rg`. For a diagnostic, trace the tool definition in `src/shared/diagnostics.js` through `src/mcp/tools.js` and `src/api/routes.js` to the data owner. For progress and standings, compare `game/profile.gd`, `request_scores` in `game/garden.gd` and `src/api/scores.js`. Inspect mounts and service dependencies in `compose.yaml`.
+
+State which process owns each value, who can change it, where it survives a restart and what happens when a dependency is down. Check the relevant test. Use `git log -p -- <path>` or local documentation for intent. Separate documented rationale from your inference.
+
+For a proposal, give the decision, alternatives, compatibility and privacy consequences, and a check that would demonstrate the intended boundary. Keep an explanation read-only. Use a live integration check only when the question concerns deployed behavior.

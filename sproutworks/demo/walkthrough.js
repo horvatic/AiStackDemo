@@ -19,8 +19,8 @@ async function demonstrate() {
   console.log('Discovered', tools.length, 'tools —', tools.map(t => t.name).join(', '));
   console.log('Watch Test explorer and Agent activity at http://127.0.0.1:5178/studio.html');
 
-  const project = await call('project_map');
-  console.log('Rules live in', project.engine, 'and checks in', project.checks);
+  const build = await call('get_build_info');
+  console.log('Running Godot', build.godot, 'and Node.js', build.node);
   const stages = await call('level_catalog');
   console.log(stages.length, 'stages across', new Set(stages.map(s => s.region)).size, 'regions');
   await wait(3000); // Allow one Dev Studio refresh between steps.

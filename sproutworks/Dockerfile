@@ -55,6 +55,7 @@ COPY scripts scripts
 COPY AGENTS.md ./
 COPY docs/greenhouse.png /app/reference.png
 COPY .agents/skills .agents/skills
+COPY tests/skills.test.js tests/skills.test.js
 COPY --from=export /app/web web
 USER node
 EXPOSE 3000

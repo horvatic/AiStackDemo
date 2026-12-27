@@ -19,7 +19,8 @@ const text=notes?[
   'Generated from the local project. Use npm run docs to refresh.',
   '## Boundaries',...Object.entries(architecture).map(([n,s])=>'**'+n+'** '+s),
   '## MCP tools',...Object.entries(tools).map(([n,[s]])=>'**'+n+'** '+s),
-  '## Agent skills',...workflows.map(w=>'**[$'+w.id+'](../.agents/skills/'+w.id+'/SKILL.md)** '+w.outcome),
+  '## Agent skills','The labels describe what each Dev Studio example needs. You can review source with Docker stopped.',
+  ...workflows.map(w=>'**[$'+w.id+'](../.agents/skills/'+w.id+'/SKILL.md)** · '+w.needs+' — '+w.outcome),
   '## MCP prompts',Object.keys(prompts).join(', '),
   '## Game checks',...report.audit.map(c=>c.name+' — '+(c.cases-c.failures)+' of '+c.cases+' passed')
 ]

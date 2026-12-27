@@ -55,5 +55,6 @@ label{display:block;padding:6px 0;font-size:14px}
 select,input[type=search]{padding:11px;border-radius:10px;border:1px solid #bfc9b7;font-size:16px;margin:0 0 16px;width:100%;background:white;color:var(--ink)}
 #workflows{columns:2;column-gap:22px}
 #workflows details{break-inside:avoid}
+.needs{display:block;margin:5px 0 0 1.3em;letter-spacing:.3px}
 footer{font-size:14px;margin:22px 0}
 @media(max-width:780px){.intro,.pair{display:block}#workflows{columns:1}#tabs{gap:4px}#tabs button{padding:8px}.card{padding:16px}.row{gap:6px;overflow-wrap:anywhere}.pair h2{margin-top:24px}}

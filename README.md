@@ -71,6 +71,8 @@ Open **one Daymark folder** as the trusted Codex project and start a new chat. B
 
 For Sproutworks, open [sproutworks/](sproutworks/) as the trusted project. Try `Use $garden-orientation to explain the project and show how to verify a first change.` Then ask `Call audit_rules and get_release_readiness on sproutworks. Which checks still need a person?` Compare the answer with **Release** in Dev Studio.
 
+[Try all 17 Sproutworks skills](sproutworks/README.md#examples-for-every-sproutworks-skill) with copyable prompts grouped by what you need to run them.
+
 ## Compare the code
 
 All three stacks follow the same request path. The browser and the MCP server call the same REST API. Only the web service connects to PostgreSQL. Daymark stores tasks. Sproutworks stores aggregate Godot check reports.

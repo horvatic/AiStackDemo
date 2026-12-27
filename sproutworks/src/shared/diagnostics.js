@@ -1,7 +1,7 @@
 // Keep the public MCP contract and its fixed HTTP routes together.
 // No endpoint accepts a caller-supplied path, command or game action.
 export const tools = {
-  project_map: ['Locate game and server files and verification commands.', 'GET', '/project'],
+  project_map: ['Read curated paths and commands from the built image. Use local files for current source and uncommitted changes.', 'GET', '/project'],
   get_project_architecture: ['Explain ownership and developer data flows.', 'GET', '/architecture'],
   read_rules: ['Read mechanics and controls for onboarding.', 'GET', '/rules'],
   level_catalog: ['Inspect aggregate campaign content without layouts.', 'GET', '/levels'],
@@ -12,7 +12,7 @@ export const tools = {
   get_performance_metrics: ['Measure flow evaluation and static memory.', 'GET', '/performance'],
   capture_test_scene: ['Render the fixed opening fixture without player data.', 'POST', '/captures'],
   compare_screenshots: ['Compare the fixture against the reviewed reference.', 'POST', '/comparisons'],
-  validate_levels: ['Check campaign coverage, reachability and generated puzzles.', 'GET', '/levels/validation'],
+  validate_levels: ['Read campaign coverage and level checks from the latest stored report.', 'GET', '/levels/validation'],
   validate_assets: ['Check game files and exported assets.', 'GET', '/assets'],
   get_feature_flags: ['Describe shipped features and availability.', 'GET', '/features'],
   get_architecture_decisions: ['Read project decision records.', 'GET', '/decisions'],

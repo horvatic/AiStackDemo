@@ -1,10 +1,12 @@
 ---
 name: garden-develop
-description: Implement a requested Sproutworks feature, level or UI change in Godot and verify its behavior across the Node developer tools.
+description: Implement a requested Sproutworks feature or behavior change in the local checkout and verify the affected paths.
 ---
 
-Use project_map to locate ownership and audit_rules for a baseline. State an observable acceptance check. Keep pure transforms in flow.gd, content in levels.gd, round history in round.gd, saves in profile.gd, scene state in garden.gd, and tile rendering in tile.gd.
+Translate the request into an observable before/after check. Inspect `git status --short` and search the user-visible label or symbol with `rg`. Follow callers to the state owner and its closest test. Preserve unrelated edits. Run a relevant baseline locally when practical.
 
-For changes affecting history, cover level switches, reset, completion and reload. Use isolated state fixtures. For new levels, check adjacency, reachable planters, legal initial twists, empty starting progress and available selector space. Avoid exposing a solution through MCP or documentation.
+Keep connectivity in `game/flow.gd`, layouts in `game/levels.gd`, history in `game/round.gd` and persistence in `game/profile.gd`. Inspect `garden.gd` and `tile.gd` for UI changes. For server work, follow the HTTP route and shared contract to the Node tests. Keep gameplay in Godot.
 
-Implement the requested change and a focused regression check. Rebuild the image, run the Node integration suite and compare the updated checks with the baseline. Give the human tester a short UI checklist for behavior that needs an actual player.
+Implement the smallest coherent change and a focused regression check. For history changes cover reset, stage transitions, undo/redo and restoration. For content changes check fixed endpoints, reachability and unfinished starts. Use synthetic data.
+
+Run the relevant local tests from `AGENTS.md`. Rebuild before testing a changed Docker service. Use MCP when the result depends on the running integration, for example to compare a fixture or confirm a fresh report. Review the diff and describe the changed behavior, actual checks and any short human playtest.
