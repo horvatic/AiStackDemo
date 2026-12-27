@@ -34,6 +34,33 @@ Open this folder as a trusted project in Codex and start a new chat. [AGENTS.md]
 
 A small first contribution is to review the English help text in [the scene](game/garden.gd) against [the rules](game/flow.gd). Rebuild after changes so the agent checks the current code.
 
+## Agent roles and skills
+
+**Agent roles define who owns a task. Skills describe how to do it.** You can use a skill in your current chat or ask Codex to delegate work to a specialist.
+
+| Where to look | What the files contain | When to edit them |
+| --- | --- | --- |
+| [`.codex/agents/`](.codex/agents) | Three `.toml` files, each with a role name, description and instructions for a Codex subagent | Change a specialist’s responsibilities or which files they should edit. |
+| [`.agents/skills/`](.agents/skills) | 17 folders, each with a `SKILL.md` describing when to use the skill and which steps to follow | Add or improve a repeatable workflow such as debugging, onboarding or release review. |
+
+For example, [`garden_verifier.toml`](.codex/agents/garden_verifier.toml) assigns the verifier ownership of tests and tells it to leave the game engine and reviewed image alone. [`$garden-qa`](.agents/skills/garden-qa/SKILL.md) explains how to compare the campaign catalog with the source, check rule results and flag what still needs a human playtester.
+
+### Try a team handoff
+
+The [`$garden-team` skill](.agents/skills/garden-team/SKILL.md) can plan the work in one chat. It launches subagents only when you explicitly request delegation and they are available. For a planning exercise, try this prompt.
+
+> Use $garden-team to plan a new greenhouse region. Define one acceptance check shared by the engineer, verifier and writer. Draft the three assignments without launching agents or editing files.
+
+One possible split uses the following skills. You can reuse a skill across roles.
+
+| Role | Example skill | Assignment |
+| --- | --- | --- |
+| [`garden_engineer`](.codex/agents/garden_engineer.toml) | [`$garden-level-design`](.agents/skills/garden-level-design/SKILL.md) | Design the region in the assigned Godot files and explain how players recognize success. |
+| [`garden_verifier`](.codex/agents/garden_verifier.toml) | [`$garden-qa`](.agents/skills/garden-qa/SKILL.md) | Add isolated checks in `game/tests/` or `tests/` for reachable targets and unfinished starting boards. |
+| [`garden_writer`](.codex/agents/garden_writer.toml) | [`$garden-guide`](.agents/skills/garden-guide/SKILL.md) | Draft spoiler-free English instructions in the assigned Markdown files. |
+
+When you request implementation, the primary agent integrates the changes, reviews the combined diff with [`$garden-code-review`](.agents/skills/garden-code-review/SKILL.md) and runs the [verification steps](#verify-and-stop). [AGENTS.md](AGENTS.md) supplies the project rules for everyone. MCP provides evidence from the running build, and people playtest the game.
+
 ## How the parts fit together
 
 ```mermaid
@@ -80,8 +107,6 @@ Only `web` connects to PostgreSQL and runs Godot. The browser and MCP adapter us
 ### Follow a player action
 
 A human press on a tile reaches `rotate_pipe` in the scene. The round records history and changes the selected tile. `Flow.state` evaluates connectivity and regional conditions. The scene refreshes the tiles and stores progress through the profile. The MCP service has no role in this path.
-
-For coordinated development, [the team skill](.agents/skills/garden-team/SKILL.md) separates acceptance criteria and handoffs. Three optional [Codex roles](.codex/agents) cover engineering, verification and writing. Explicitly request delegation when you want separate agents. One owner integrates their work and runs the full suite.
 
 ![Developer orientation and checks](docs/studio.png)
 
