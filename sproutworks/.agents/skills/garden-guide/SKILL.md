@@ -1,10 +1,10 @@
 ---
 name: garden-guide
-description: Write spoiler-free player onboarding, first-run hints, keyboard guides or support copy for the Sproutworks greenhouse puzzles.
+description: Write English, spoiler-free player onboarding, hints, keyboard help or support copy for Sproutworks.
 ---
 
-For a standalone draft from supplied facts, use only those facts and skip MCP. Leave out details the user did not supply.
+For a draft limited to supplied facts, use those facts alone. Otherwise search the exact screen labels and callbacks in `game/garden.gd` and verify cues in `game/tile.gd`. Check the relevant rule in `game/flow.gd` or reward in `game/profile.gd`. Work from the checkout without requiring a running game.
 
-For a guide verified against the build, use read_rules and level_catalog, then check visible labels against game/garden.gd. Open with the goal and describe how to recognize a watered plant when the information is available. Explain clockwise rotation and reciprocal connections without coordinates, sequences or strategy.
+Lead with the player’s goal, then one action and its visible result. Use actual English control names. When relevant, include pointer and Tab/Enter input, stationary water indicators with Motion off, the difference between Reset and losing rewards, or where progress stays on the device.
 
-When relevant, distinguish resetting a puzzle from clearing earned completion marks. Mention local progress only for the device or browser in use. Keep contributor setup and tool names out of player copy. Match the requested format and word limit.
+Respect the requested length and format. Return player-ready copy. Omit engineering setup, tool names, coordinates, sequences and solutions. Flag conflicting source labels separately if they prevent an accurate answer.

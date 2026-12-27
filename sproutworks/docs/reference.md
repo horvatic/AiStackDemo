@@ -16,7 +16,7 @@ Generated from the local project. Use npm run docs to refresh.
 
 ## MCP tools
 
-**project_map** Locate game and server files and verification commands.
+**project_map** Read curated paths and commands from the built image. Use local files for current source and uncommitted changes.
 
 **get_project_architecture** Explain ownership and developer data flows.
 
@@ -38,7 +38,7 @@ Generated from the local project. Use npm run docs to refresh.
 
 **compare_screenshots** Compare the fixture against the reviewed reference.
 
-**validate_levels** Check campaign coverage, reachability and generated puzzles.
+**validate_levels** Read campaign coverage and level checks from the latest stored report.
 
 **validate_assets** Check game files and exported assets.
 
@@ -50,39 +50,41 @@ Generated from the local project. Use npm run docs to refresh.
 
 ## Agent skills
 
-**[$garden-orientation](../.agents/skills/garden-orientation/SKILL.md)** A map of the game, Docker, MCP and the development lifecycle.
+The labels describe what each Dev Studio example needs. You can review source with Docker stopped.
 
-**[$garden-tour](../.agents/skills/garden-tour/SKILL.md)** A focused tour of the files behind a single interaction.
+**[$garden-orientation](../.agents/skills/garden-orientation/SKILL.md)** · Checkout only — A source tour, a diagram and a first contribution with an acceptance check.
 
-**[$garden-develop](../.agents/skills/garden-develop/SKILL.md)** A reviewable local edit with tests. This prompt changes source.
+**[$garden-tour](../.agents/skills/garden-tour/SKILL.md)** · Checkout only — A path through the callbacks, state owners and relevant tests.
 
-**[$garden-qa](../.agents/skills/garden-qa/SKILL.md)** Separate automatic checks from human playtesting.
+**[$garden-develop](../.agents/skills/garden-develop/SKILL.md)** · Godot or Docker Compose — A local source edit, a regression check and a short playtest plan.
 
-**[$garden-debug](../.agents/skills/garden-debug/SKILL.md)** Evidence from this build without inventing an incident.
+**[$garden-qa](../.agents/skills/garden-qa/SKILL.md)** · Docker Compose + MCP — A fresh diagnostic report with automated results and outstanding human checks.
 
-**[$garden-guide](../.agents/skills/garden-guide/SKILL.md)** Player-facing help based on the current controls.
+**[$garden-debug](../.agents/skills/garden-debug/SKILL.md)** · Checkout only — The deciding condition, relevant evidence and a way to test it safely.
 
-**[$garden-code-review](../.agents/skills/garden-code-review/SKILL.md)** Prioritized findings linked to source and verification.
+**[$garden-guide](../.agents/skills/garden-guide/SKILL.md)** · Checkout only — Spoiler-free copy using the current English controls.
 
-**[$garden-performance](../.agents/skills/garden-performance/SKILL.md)** A measured baseline with test conditions.
+**[$garden-code-review](../.agents/skills/garden-code-review/SKILL.md)** · Checkout only — Prioritized findings with locations, impact and a targeted check for each.
 
-**[$garden-visual-regression](../.agents/skills/garden-visual-regression/SKILL.md)** Before and after images from an isolated fixture.
+**[$garden-performance](../.agents/skills/garden-performance/SKILL.md)** · Docker Compose + MCP — Comparable measurements with units, sample counts and renderer conditions.
 
-**[$garden-accessibility](../.agents/skills/garden-accessibility/SKILL.md)** An accessibility checklist with concrete evidence.
+**[$garden-visual-regression](../.agents/skills/garden-visual-regression/SKILL.md)** · Docker Compose + MCP — A visual assessment of one isolated frame and its coverage limits.
 
-**[$garden-level-design](../.agents/skills/garden-level-design/SKILL.md)** A design review without revealing rotations.
+**[$garden-accessibility](../.agents/skills/garden-accessibility/SKILL.md)** · Checkout only — A screen-by-screen review with evidence and manual checks.
 
-**[$garden-architecture](../.agents/skills/garden-architecture/SKILL.md)** A decision record and ownership map.
+**[$garden-level-design](../.agents/skills/garden-level-design/SKILL.md)** · Checkout only — A learning goal, a visible success cue and a testable level proposal.
 
-**[$garden-documentation](../.agents/skills/garden-documentation/SKILL.md)** Generated documentation from the tool definitions.
+**[$garden-architecture](../.agents/skills/garden-architecture/SKILL.md)** · Checkout only — A data ownership map grounded in source and Compose configuration.
 
-**[$garden-dependencies](../.agents/skills/garden-dependencies/SKILL.md)** A reproducible dependency report.
+**[$garden-documentation](../.agents/skills/garden-documentation/SKILL.md)** · Checkout only — A documentation review with source references and suggested corrections.
 
-**[$garden-release](../.agents/skills/garden-release/SKILL.md)** A local release checklist and generated changelog.
+**[$garden-dependencies](../.agents/skills/garden-dependencies/SKILL.md)** · Node.js — A source and integrity report distinguishing local checks from registry verification.
 
-**[$garden-save-migration](../.agents/skills/garden-save-migration/SKILL.md)** Compatibility evidence without opening real saves.
+**[$garden-release](../.agents/skills/garden-release/SKILL.md)** · Docker Compose — A tested local build and updated generated Markdown files.
 
-**[$garden-team](../.agents/skills/garden-team/SKILL.md)** Separate agent assignments with one integration check.
+**[$garden-save-migration](../.agents/skills/garden-save-migration/SKILL.md)** · Godot or Docker Compose — A compatibility report based on isolated fixtures.
+
+**[$garden-team](../.agents/skills/garden-team/SKILL.md)** · Checkout only — A reviewable plan with file ownership, interfaces and verification steps.
 
 ## MCP prompts
 

@@ -16,7 +16,7 @@ Open [Dev Studio](http://127.0.0.1:5178/studio.html) on **Test explorer**. Keep 
 docker compose exec -T mcp npm run demo
 ```
 
-The [walkthrough](demo/walkthrough.js) uses a real Model Context Protocol (MCP) client without a model or API key. It discovers 16 tools, locates the rules, counts 70 stages and runs 1,808 isolated checks. Compare the terminal’s run number with **Test explorer**. **Agent activity** shows the calls as the page refreshes every 2.5 seconds. Click **Run checks** to start another run from the browser.
+The [walkthrough](demo/walkthrough.js) uses a real Model Context Protocol (MCP) client without a model or API key. It discovers 16 tools, reads the running engine and Node versions, counts 70 stages and runs 1,808 isolated checks. Compare the terminal’s run number with **Test explorer**. **Agent activity** shows the calls as the page refreshes every 2.5 seconds. Click **Run checks** to start another run from the browser.
 
 Open [the game](http://127.0.0.1:5178/) in a WebGL 2 browser to play. Agents have no game controls or access to player saves.
 
@@ -29,7 +29,7 @@ Open this folder as a trusted project in Codex and start a new chat. [AGENTS.md]
 | Ask Codex | What to watch for |
 | --- | --- |
 | `Use $garden-guide to write a short hint using only these facts. Click a pipe to turn it clockwise. Join matching openings to water every flower.` | This [writing skill](.agents/skills/garden-guide/SKILL.md) works with Docker stopped. |
-| `Use $garden-orientation to explain this project to a new developer. Trace a tile press and show how to verify a first change.` | The [orientation skill](.agents/skills/garden-orientation/SKILL.md) connects source files to the running build. Look for `get_architecture_decisions` in Agent activity. |
+| `Use $garden-orientation to explain this project to a new developer. Trace a tile press and show how to verify a first change.` | The [orientation skill](.agents/skills/garden-orientation/SKILL.md) follows local source and tests. No running services are required. |
 | `Use $garden-qa to run audit_rules and get_release_readiness. Which checks still need a person?` | Compare the answer with **Test explorer**, **Visual review** and **Release**. |
 
 A small first contribution is to review the English help text in [the scene](game/garden.gd) against [the rules](game/flow.gd). Rebuild after changes so the agent checks the current code.
@@ -43,7 +43,22 @@ A small first contribution is to review the English help text in [the scene](gam
 | [`.codex/agents/`](.codex/agents) | Three `.toml` files, each with a role name, description and instructions for a Codex subagent | Change a specialist’s responsibilities or which files they should edit. |
 | [`.agents/skills/`](.agents/skills) | 17 folders, each with a `SKILL.md` describing when to use the skill and which steps to follow | Add or improve a repeatable workflow such as debugging, onboarding or release review. |
 
-For example, [`garden_verifier.toml`](.codex/agents/garden_verifier.toml) assigns the verifier ownership of tests and tells it to leave the game engine and reviewed image alone. [`$garden-qa`](.agents/skills/garden-qa/SKILL.md) explains how to compare the campaign catalog with the source, check rule results and flag what still needs a human playtester.
+For example, [`garden_verifier.toml`](.codex/agents/garden_verifier.toml) assigns the verifier ownership of tests and tells it to leave the game engine and reviewed image alone. [`$garden-qa`](.agents/skills/garden-qa/SKILL.md) explains how to match acceptance checks to tests, verify a running build and flag what still needs a human playtester.
+
+### Choose the right evidence
+
+Start in your local checkout. In Dev Studio, search **Workflows** for **Checkout only** to find examples you can use in Codex with Docker stopped. The labels describe the example prompts. A skill can also help with a narrower task.
+
+| Developer question | Starting point |
+| --- | --- |
+| Where is Undo implemented? | Ask `$garden-tour` to trace the button. Try `rg -n 'Undo|func history|func rewind' game` to follow the local callbacks. |
+| What changes are ready for review? | Ask `$garden-code-review` to inspect staged and unstaged changes plus new files from `git status --short`. |
+| Does the current source pass rule checks? | Run `npm run audit:game` with local Node.js and Godot, or rebuild the Compose stack before testing it. |
+| What did the running build report? | Use MCP `get_test_results` to read an existing report or `audit_rules` for a fresh run. Check the run ID with `get_release_readiness`. |
+
+The MCP tool `project_map` remains available for clients inspecting a built image. It returns a curated list that can miss new files and unbuilt edits. The skills use the filesystem for discovery. Local file reads do not appear in **Agent activity**.
+
+After editing skills, run `node --test tests/skills.test.js` from this folder. It checks the skill folders, Dev Studio workflows and MCP prompt targets using Node.js alone. Rebuild to refresh the copies served by Dev Studio.
 
 ### Try a team handoff
 

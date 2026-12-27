@@ -1,6 +1,14 @@
 ---
 name: garden-team
-description: Plan multi-agent Sproutworks development with explicit ownership and an integration handoff.
+description: Plan a Sproutworks change with file ownership, acceptance checks and a handoff. Coordinate separate Codex agents when explicitly requested.
 ---
 
-Use project_map to define one acceptance criterion shared across three work packages. Assign one writer each for game source, verification fixtures and documentation. Capture agreed public interfaces before work starts. Keep overlap and integration edits with a single owner. Provide self-contained assignment prompts. Only launch other agents if requested and available. Review the combined diff with $garden-code-review, rebuild once, run the suite and pass remaining checks to a human. Never upload changes.
+For planning, work in the local checkout. Read `AGENTS.md` and the roles under `.codex/agents/`. Use `git status --short` and `git ls-files --cached --others --exclude-standard -- .` to find work in progress. Search the requested feature and callers with `rg`. Include the repository root for cross-project changes such as `../.github/workflows/`.
+
+State one observable outcome shared by all assignments. For example, after a reset the board returns to its initial state and earned rewards stay unchanged. Trace the actual interfaces before assigning files.
+
+- Give each owner a self-contained prompt with the goal, files they may change, shared interfaces, expected result and one verification command or manual check.
+- Match the work to the available roles. The engineer owns Godot implementation, the verifier owns isolated tests and the writer owns Markdown. Keep shared files, CI and server wiring with the integrator unless another owner is agreed. Omit irrelevant assignments.
+- For a plan, stop after the assignments and handoff. Launch subagents only on explicit request. For implementation in one chat, use the same ownership boundaries.
+
+The integrator reviews the combined diff against the outcome, resolves overlaps, runs the relevant local checks and rebuilds once if integration is affected. Report results and remaining human checks. Keep the handoff local.

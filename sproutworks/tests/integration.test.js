@@ -103,8 +103,11 @@ test('Sproutworks diagnostics through the running MCP server', async t => {
     for (const { uri } of available) assert((await client.readResource({ uri })).contents[0].text);
     const templates = (await client.listPrompts()).prompts;
     assert.equal(templates.length, Object.keys(prompts).length);
+    assert.deepEqual(await (await read('/api/workflows')).json(), workflows);
     for (const { name } of templates) {
-      assert((await client.getPrompt({ name })).messages[0].content.text.includes('$garden-'));
+      const skill = workflows.find(w => w.id === prompts[name]);
+      const message = (await client.getPrompt({ name })).messages[0].content.text;
+      assert.equal(message, 'Use $' + skill.id + '. ' + skill.task);
     }
     assert.equal(workflows[0].id, 'garden-orientation');
     for (const w of workflows) {

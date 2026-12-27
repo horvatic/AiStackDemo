@@ -1,10 +1,10 @@
 ---
 name: garden-tour
-description: Onboard a Sproutworks contributor, trace the Godot event path, locate extension points, or verify the local development setup.
+description: Trace a particular Sproutworks interaction, symbol or extension point through the local source for a contributor.
 ---
 
-Use project_map and level_catalog from the sproutworks server. Compare the returned paths with the checkout. If offline, use the source and identify the missing runtime evidence.
+Start with the specific action. Use `rg -n 'pressed.connect|make_grid|rotate_pipe' game` for tile input or search the exact English label for another action. Follow the callback binding and its arguments, including branches that return early.
 
-Follow the tile signal through game/garden.gd to the pure rules in game/flow.gd and the rendering in game/tile.gd. Explain how paths in game/levels.gd generate connections and which endpoints are fixed. Keep layouts out of the overview. Run the baseline test from AGENTS.md when asked to verify setup.
+For a tile, trace `garden.gd` → `round.gd` → `Flow.state` → `render_board` → `tile.gd`. Explain what changes in memory, what is redrawn and when the profile is written. For level additions, follow `Levels.build` and `from_paths` to the selector, unlock checks and campaign tests. Check assumptions about stage counts before recommending a change.
 
-Give a short contributor map, one safe starting change and its check. Keep onboarding read-only unless the user asks for implementation.
+Give a short path with file and function references, one extension point and one matching check in `game/tests/inspect.gd`. Keep board layouts and solutions private. A source trace requires no running services.

@@ -23,7 +23,7 @@
   <section id="start" class="pair">
     <div>
       <h2>New to Sproutworks?</h2>
-      <div class="card"><small>FIRST DAY / 01</small><h3>Open the project</h3><p>Open the Sproutworks folder as a trusted project in Codex. Review <a href="/guide" target="_blank">AGENTS.md ↗</a> and start a new thread with Docker Compose running.</p><label><input type="checkbox" id="ready"> Project and services ready</label></div>
+      <div class="card"><small>FIRST DAY / 01</small><h3>Open the project</h3><p>Open the Sproutworks folder in Codex and review <a href="/guide" target="_blank">AGENTS.md ↗</a>. The source tour works with Docker stopped.</p><label><input type="checkbox" id="ready"> Local project open</label></div>
       <div id="orientation"></div>
       <div class="card"><small>FIRST DAY / 03</small><h3>Run the MCP walkthrough</h3><p>Watch Test explorer for a new run and Agent activity for each call. The walkthrough needs no model or game input.</p><code>docker compose exec -T mcp npm run demo</code></div>
     </div>
@@ -32,8 +32,8 @@
       <div class="card"><h3>Why these tools?</h3><p>Skills guide a repeatable task. MCP gives the agent read-only evidence from the local build. Dev Studio shows what ran so a developer can check the answer.</p></div>
     </div>
   </section>
-  <section id="skills" hidden><h2>Developer workflows</h2><p>Choose a task and paste its prompt into Codex. The feature workflow requests a local code edit.</p>
-    <input id="search" type="search" placeholder="Find a skill" aria-label="Find a skill">
+  <section id="skills" hidden><h2>Developer workflows</h2><p>Each label shows what the example prompt needs. Search for “Checkout only” to find tasks you can do with Docker stopped. The feature and release prompts change local files.</p>
+    <input id="search" type="search" placeholder="Find a skill or tool" aria-label="Find a skill or tool">
     <div id="workflows"></div>
   </section>
   <section id="quality" hidden class="pair">

@@ -11,7 +11,7 @@ function workflow(w,first=false){
   const card=document.createElement(first?'div':'details')
   const text='Use $'+w.id+'. '+w.task
   card.className='card'
-  card.innerHTML=(first?'<small>FIRST DAY / 02</small><h3>'+w.title+'</h3>':'<summary>'+w.title+'</summary>')+
+  card.innerHTML=(first?'<small>FIRST DAY / 02</small><h3>'+w.title+'</h3>':'<summary>'+w.title+'<small class="needs">'+w.needs+'</small></summary>')+
     '<p>'+w.outcome+'</p><p class="prompt">Use <code>$'+w.id+'</code>. '+w.task+'</p><button class="primary">Copy prompt</button>　<a href="/skills/'+w.id+'" target="_blank">Read skill ↗</a>'
   const b=card.querySelector('button')
   b.onclick=async()=>{
