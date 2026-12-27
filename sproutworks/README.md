@@ -26,13 +26,145 @@ Upgrading from the single-container version? Use `docker compose up -d --build -
 
 Open this folder as a trusted project in Codex and start a new chat. [AGENTS.md](AGENTS.md) sets the boundaries for contributors. The [skills](.agents/skills) describe repeatable tasks. The [project configuration](.codex/config.toml) selects the local MCP server. Check the URL with `codex mcp get sproutworks`.
 
-| Ask Codex | What to watch for |
-| --- | --- |
-| `Use $garden-guide to write a short hint using only these facts. Click a pipe to turn it clockwise. Join matching openings to water every flower.` | This [writing skill](.agents/skills/garden-guide/SKILL.md) works with Docker stopped. |
-| `Use $garden-orientation to explain this project to a new developer. Trace a tile press and show how to verify a first change.` | The [orientation skill](.agents/skills/garden-orientation/SKILL.md) follows local source and tests. No running services are required. |
-| `Use $garden-qa to run audit_rules and get_release_readiness. Which checks still need a person?` | Compare the answer with **Test explorer**, **Visual review** and **Release**. |
+## Examples for every Sproutworks skill
 
-A small first contribution is to review the English help text in [the scene](game/garden.gd) against [the rules](game/flow.gd). Rebuild after changes so the agent checks the current code.
+Copy a prompt into Codex with the `sproutworks/` folder open. Each example stands on its own. Select a skill name to read its instructions. If you’re new, start with the first prompt.
+
+[Checkout only](#explore-the-checkout) · [Local checks](#run-local-checks) · [Running build](#inspect-the-running-build) · [File changes](#make-local-changes)
+
+### Explore the checkout
+
+These ten prompts work with Docker stopped and leave your files unchanged.
+
+**[First-day orientation](.agents/skills/garden-orientation/SKILL.md)**
+
+```text
+Use $garden-orientation to give me a first-day tour. Trace a tile press
+and a developer check, then suggest a small first change and how to test it.
+```
+
+**[Trace an interaction](.agents/skills/garden-tour/SKILL.md)**
+
+```text
+Use $garden-tour to follow Undo from the button to the redrawn board.
+Which state gets restored, and what happens to earned rewards?
+```
+
+**[Understand the architecture](.agents/skills/garden-architecture/SKILL.md)**
+
+```text
+Use $garden-architecture to trace player saves, daily scores and test
+reports. Show where each lives and what still works if MCP stops.
+```
+
+**[Investigate a symptom](.agents/skills/garden-debug/SKILL.md)**
+
+```text
+Use $garden-debug to trace why a round might reset after a level edit.
+Find the condition in the source and suggest an isolated test. Leave saves alone.
+```
+
+**[Review local changes](.agents/skills/garden-code-review/SKILL.md)**
+
+```text
+Use $garden-code-review to inspect staged, unstaged and untracked changes.
+Flag regressions and missing tests with file and line references. Do not edit files.
+```
+
+**[Review accessibility](.agents/skills/garden-accessibility/SKILL.md)**
+
+```text
+Use $garden-accessibility to check focus and accessible names for empty
+cells in Garden and Create. What should a keyboard user test manually?
+```
+
+**[Design a level](.agents/skills/garden-level-design/SKILL.md)**
+
+```text
+Use $garden-level-design to compare how frost and pressure are introduced.
+Propose a variation and two checks for it without revealing a solution.
+```
+
+**[Write player help](.agents/skills/garden-guide/SKILL.md)**
+
+```text
+Use $garden-guide to write two English Help sentences for a keyboard user
+with Motion off. Check the control names and water cue in the local source.
+```
+
+**[Check the documentation](.agents/skills/garden-documentation/SKILL.md)**
+
+```text
+Use $garden-documentation to compare the README commands and ports with
+package.json and compose.yaml. Suggest corrections without editing files.
+```
+
+**[Plan a team handoff](.agents/skills/garden-team/SKILL.md)** · [See an example assignment](#try-a-team-handoff)
+
+```text
+Use $garden-team to plan a new greenhouse region. Give the engineer,
+verifier and writer one shared acceptance check and separate assignments.
+Do not launch agents or edit files.
+```
+
+### Run local checks
+
+**[Verify dependency sources](.agents/skills/garden-dependencies/SKILL.md)** · Node.js 24
+
+```text
+Use $garden-dependencies to run the lockfile source check and inspect
+the Docker and CI pins. List what remains unverified without installing packages.
+```
+
+**[Check save compatibility](.agents/skills/garden-save-migration/SKILL.md)** · Godot 4.5.1 or Docker Compose
+
+```text
+Use $garden-save-migration to run the synthetic migration and reward checks.
+Which tests cover repeat completions? Identify one missing compatibility case.
+```
+
+### Inspect the running build
+
+Start or rebuild the [Docker Compose stack](#run-the-demo) and check `codex mcp get sproutworks`. Compare these results with [Dev Studio](http://127.0.0.1:5178/studio.html). These prompts can record a diagnostic report or refresh a fixture image.
+
+**[Verify quality](.agents/skills/garden-qa/SKILL.md)**
+
+```text
+Use $garden-qa to run audit_rules and get_release_readiness. Give me the
+run number to compare with Test explorer and list what needs human review.
+```
+
+**[Measure performance](.agents/skills/garden-performance/SKILL.md)**
+
+```text
+Use $garden-performance to collect three fresh flow and opening-frame
+samples on this build. Report the median, range and units for each.
+```
+
+**[Compare the opening scene](.agents/skills/garden-visual-regression/SKILL.md)**
+
+```text
+Use $garden-visual-regression to capture the opening scene once. Compare
+it with the reference and explain which screens the pixel count cannot cover.
+```
+
+### Make local changes
+
+**The next two prompts write files.** Review your working tree first and inspect the diff afterward.
+
+**[Build a feature](.agents/skills/garden-develop/SKILL.md)** · Godot 4.5.1 or Docker Compose
+
+```text
+Use $garden-develop to add a personal best indicator to the puzzle screen.
+Add a synthetic regression test showing that Reset preserves the best score.
+```
+
+**[Prepare a release](.agents/skills/garden-release/SKILL.md)** · Docker Compose
+
+```text
+Use $garden-release to run the local checks and regenerate docs/reference.md
+and docs/release.md. List outstanding human checks. Do not publish anything.
+```
 
 ## Agent roles and skills
 
@@ -51,7 +183,7 @@ Start in your local checkout. In Dev Studio, search **Workflows** for **Checkout
 
 | Developer question | Starting point |
 | --- | --- |
-| Where is Undo implemented? | Ask `$garden-tour` to trace the button. Try `rg -n 'Undo|func history|func rewind' game` to follow the local callbacks. |
+| Where is Undo implemented? | Ask `$garden-tour` to trace the button. Try `rg -n -e Undo -e 'func history' -e 'func rewind' game` to follow the local callbacks. |
 | What changes are ready for review? | Ask `$garden-code-review` to inspect staged and unstaged changes plus new files from `git status --short`. |
 | Does the current source pass rule checks? | Run `npm run audit:game` with local Node.js and Godot, or rebuild the Compose stack before testing it. |
 | What did the running build report? | Use MCP `get_test_results` to read an existing report or `audit_rules` for a fresh run. Check the run ID with `get_release_readiness`. |
@@ -62,11 +194,7 @@ After editing skills, run `node --test tests/skills.test.js` from this folder. I
 
 ### Try a team handoff
 
-The [`$garden-team` skill](.agents/skills/garden-team/SKILL.md) can plan the work in one chat. It launches subagents only when you explicitly request delegation and they are available. For a planning exercise, try this prompt.
-
-> Use $garden-team to plan a new greenhouse region. Define one acceptance check shared by the engineer, verifier and writer. Draft the three assignments without launching agents or editing files.
-
-One possible split uses the following skills. You can reuse a skill across roles.
+The [team planning example](#explore-the-checkout) above works in one chat. Separate agents run only when you explicitly request delegation and they are available. Here is one way to split the greenhouse expansion.
 
 | Role | Example skill | Assignment |
 | --- | --- | --- |
